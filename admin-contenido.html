@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Gestión de Contenido</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047; --blue: #3B82F6; --white: #F8FAFC; --gray: #94A3B8;
+    --border: rgba(59,130,246,0.15); --green: #22C55E; --red: #FB7185; --purple: #A855F7; --yellow: #EAB308;
+  }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; min-height: 100vh; }
+  .max-container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+  nav {
+    height: 60px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.5rem; background: var(--bg2); border-bottom: 1px solid var(--border);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  }
+  .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+  .nav-logo span { color: var(--blue); }
+  .nav-badge { background: rgba(168,85,247,0.15); color: var(--purple); padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.72rem; font-weight: 700; margin-left: 0.6rem; }
+  .nav-back-link { color: var(--gray); text-decoration: none; font-size: 0.85rem; }
+  .nav-back-link:hover { color: var(--white); }
+
+  #gateView { display: none; height: 100vh; align-items: center; justify-content: center; padding: 2rem; }
+  .gate-box { text-align: center; max-width: 380px; }
+  .gate-box .emoji { font-size: 2.8rem; margin-bottom: 1rem; }
+  .gate-box a { color: var(--blue); }
+
+  #panelView { display: none; padding: 6.5rem 0 3rem; }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 1.5rem; }
+
+  .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .tab { padding: 0.7rem 1.1rem; font-size: 0.88rem; font-weight: 600; color: var(--gray); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin: 1.6rem 0 0.8rem; }
+  .section-header h3 { font-size: 1rem; font-family: 'Space Grotesk', sans-serif; }
+  .section-header:first-child { margin-top: 0; }
+
+  .btn { padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-ghost { background: var(--bg3); border: 1px solid var(--border); color: var(--white); }
+  .btn-danger { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.3); color: var(--red); }
+  .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.76rem; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--bg2); border-radius: 12px; overflow: hidden; }
+  th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--gray); padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+  td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .icon-preview { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .color-swatch { width: 16px; height: 16px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 0.4rem; }
+  .badge { padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+  .badge-yes { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-no { background: rgba(148,163,184,0.15); color: var(--gray); }
+  .row-actions { display: flex; gap: 0.4rem; }
+
+  .route-row { display: flex; align-items: center; gap: 0.7rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.9rem; margin-bottom: 0.5rem; }
+  .route-order { font-family: 'JetBrains Mono', monospace; color: var(--gray); font-size: 0.8rem; width: 20px; }
+  .route-name { flex: 1; font-weight: 600; font-size: 0.88rem; }
+
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--white);
+    padding: 0.5rem 0.7rem; font-family: inherit; font-size: 0.85rem;
+  }
+
+  .empty-note { color: var(--gray); font-size: 0.85rem; padding: 1.5rem; text-align: center; }
+  .loading-note { color: var(--gray); font-size: 0.85rem; padding: 1.5rem; text-align: center; }
+
+  /* ─── Modales ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
+    align-items: center; justify-content: center; padding: 1.5rem; overflow-y: auto;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--bg2); border-radius: 14px; width: 100%; max-width: 420px; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
+  .modal-box-lg { max-width: 780px; }
+  .modal-box h3 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1.1rem; font-size: 1.1rem; }
+  .form-row { margin-bottom: 0.9rem; }
+  .form-row label { display: block; font-size: 0.78rem; color: var(--gray); margin-bottom: 0.35rem; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; }
+  .form-row textarea {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--white);
+    padding: 0.6rem 0.7rem; font-family: inherit; font-size: 0.85rem; resize: vertical;
+  }
+  .form-row textarea.code-area { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; min-height: 110px; }
+  .form-row input[type="checkbox"] { width: auto; margin-right: 0.4rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; margin-bottom: 0.9rem; }
+  .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
+  .modal-actions .btn { flex: 1; }
+  .modal-msg { font-size: 0.8rem; padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.8rem; display: none; }
+  .modal-msg.show { display: block; }
+  .modal-msg.error { background: rgba(251,113,133,0.1); border: 1px solid rgba(251,113,133,0.3); color: var(--red); }
+  .modal-msg.ok { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--green); }
+
+  /* ─── Constructor de comprobaciones (validación) ─── */
+  .rule-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; margin-bottom: 0.7rem; }
+  .rule-card-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+  .rule-card-top select { flex: 1; }
+  .rule-remove-btn { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.3); color: var(--red); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+  .rule-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .rule-fields.single { grid-template-columns: 1fr; }
+  .rule-field { display: none; }
+  .rule-field.visible { display: block; }
+  .rule-field label { display: block; font-size: 0.72rem; color: var(--gray); margin-bottom: 0.25rem; }
+  .rule-field input, .rule-field textarea { width: 100%; }
+  .rule-hint { font-size: 0.72rem; color: var(--gray); margin-top: 0.5rem; }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .rule-fields { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div style="display:flex;align-items:center;gap:0.8rem;">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <span class="nav-badge">📚 Contenido</span>
+  </div>
+  <a href="admin.html" class="nav-back-link">← Panel de Administración</a>
+</nav>
+
+<div id="gateView">
+  <div class="gate-box">
+    <div class="emoji">🔒</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;margin-bottom:0.6rem;">Acceso restringido</h2>
+    <p id="gateMsg" style="color:var(--gray);font-size:0.9rem;">Esta sección es solo para administradores.</p>
+    <p style="margin-top:1rem;"><a href="dashboard.html">← Volver al Dashboard</a></p>
+  </div>
+</div>
+
+<div id="panelView" class="max-container">
+  <div class="page-title">📚 Gestión de Contenido</div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="courses">🎨 Cursos y Rutas</div>
+    <div class="tab" data-tab="lessons">📖 Lecciones</div>
+    <div class="tab" data-tab="achievements">🏆 Logros</div>
+  </div>
+
+  <!-- CURSOS Y RUTAS -->
+  <div class="tab-panel active" id="tab-courses">
+    <div class="section-header">
+      <h3>Cursos</h3>
+      <button class="btn btn-primary btn-sm" id="newCourseBtn">+ Nuevo curso</button>
+    </div>
+    <table>
+      <thead><tr><th></th><th>ID</th><th>Título</th><th>Color</th><th>Próximamente</th><th>Orden</th><th></th></tr></thead>
+      <tbody id="coursesTableBody"></tbody>
+    </table>
+    <div class="loading-note" id="coursesLoadingNote">Cargando cursos…</div>
+
+    <div class="section-header">
+      <h3>Ruta Full Stack — orden de los cursos</h3>
+      <button class="btn btn-ghost btn-sm" id="addToRouteBtn">+ Agregar curso a la ruta</button>
+    </div>
+    <div id="routeList"></div>
+    <div class="loading-note" id="routeLoadingNote">Cargando ruta…</div>
+  </div>
+
+  <!-- LECCIONES -->
+  <div class="tab-panel" id="tab-lessons">
+    <div class="section-header">
+      <h3>
+        <select id="lessonCourseSelect" style="margin-right:0.6rem;"></select>
+      </h3>
+      <button class="btn btn-primary btn-sm" id="newLessonBtn">+ Nueva lección</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Nivel</th><th>Título</th><th>Publicada</th><th>Orden</th><th></th></tr></thead>
+      <tbody id="lessonsTableBody"></tbody>
+    </table>
+    <div class="loading-note" id="lessonsLoadingNote">Selecciona un curso…</div>
+  </div>
+
+  <!-- LOGROS -->
+  <div class="tab-panel" id="tab-achievements">
+    <div class="section-header">
+      <h3>Catálogo de logros</h3>
+      <button class="btn btn-primary btn-sm" id="newAchievementBtn">+ Nuevo logro</button>
+    </div>
+    <table>
+      <thead><tr><th></th><th>Nombre</th><th>Categoría</th><th>Criterio</th><th>Meta</th><th></th></tr></thead>
+      <tbody id="achievementsTableBody"></tbody>
+    </table>
+    <div class="loading-note" id="achievementsLoadingNote">Cargando logros…</div>
+  </div>
+</div>
+
+<!-- MODAL: curso -->
+<div class="modal-overlay" id="courseModal">
+  <div class="modal-box">
+    <h3 id="courseModalTitle">Nuevo curso</h3>
+    <div class="modal-msg" id="courseModalMsg"></div>
+    <div class="form-row">
+      <label>ID interno (sin espacios, ej. "python")</label>
+      <input type="text" id="courseIdInput" placeholder="python">
+    </div>
+    <div class="form-row">
+      <label>Título</label>
+      <input type="text" id="courseTitleInput" placeholder="Python">
+    </div>
+    <div class="form-row">
+      <label>Ícono (emoji, o HTML de un SVG)</label>
+      <input type="text" id="courseIconInput" placeholder="🐍">
+    </div>
+    <div class="form-row">
+      <label>Color (hex)</label>
+      <input type="text" id="courseColorInput" placeholder="#3776AB">
+    </div>
+    <div class="form-row">
+      <label><input type="checkbox" id="courseComingSoonInput"> Marcar como "Próximamente" (sin lecciones todavía)</label>
+    </div>
+    <div class="form-row">
+      <label>Orden en la lista</label>
+      <input type="number" id="courseOrderInput" value="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelCourseBtn">Cancelar</button>
+      <button class="btn btn-primary" id="saveCourseBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: agregar curso a la ruta -->
+<div class="modal-overlay" id="routeAddModal">
+  <div class="modal-box">
+    <h3>Agregar curso a la Ruta Full Stack</h3>
+    <div class="modal-msg" id="routeAddMsg"></div>
+    <div class="form-row">
+      <label>Curso</label>
+      <select id="routeAddCourseSelect"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelRouteAddBtn">Cancelar</button>
+      <button class="btn btn-primary" id="confirmRouteAddBtn">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: logro -->
+<div class="modal-overlay" id="achievementModal">
+  <div class="modal-box">
+    <h3 id="achievementModalTitle">Nuevo logro</h3>
+    <div class="modal-msg" id="achievementModalMsg"></div>
+    <div class="form-row">
+      <label>ID interno (sin espacios, ej. "cien_lecciones")</label>
+      <input type="text" id="achIdInput" placeholder="cien_lecciones">
+    </div>
+    <div class="form-row"><label>Nombre</label><input type="text" id="achNameInput" placeholder="Centenario"></div>
+    <div class="form-row"><label>Ícono (emoji)</label><input type="text" id="achIconInput" placeholder="💯"></div>
+    <div class="form-row"><label>Descripción</label><input type="text" id="achDescInput" placeholder="Completa 100 lecciones en total"></div>
+    <div class="form-row">
+      <label>Categoría (agrupa la vitrina de logros)</label>
+      <select id="achCategoryInput">
+        <option value="progreso">📚 Progreso</option>
+        <option value="constancia">🔥 Constancia</option>
+        <option value="nivel">⭐ Nivel</option>
+        <option value="maestria">🎓 Maestría por ruta</option>
+        <option value="precision">🎯 Precisión y dedicación</option>
+        <option value="creacion">🛠️ Creación</option>
+        <option value="general">🏅 General</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Tipo de criterio (qué se mide)</label>
+      <select id="achCriteriaTypeInput">
+        <option value="lessons_total">Lecciones completadas en total</option>
+        <option value="streak_best">Mejor racha de días</option>
+        <option value="level">Nivel (XP global)</option>
+        <option value="course_complete">Completar un curso específico</option>
+        <option value="hours_studied">Horas estudiadas</option>
+        <option value="precision_run">Aciertos seguidos sin fallar</option>
+        <option value="projects_count">Proyectos guardados</option>
+      </select>
+    </div>
+    <div class="form-row" id="achCourseRow" style="display:none;">
+      <label>Curso (solo para "Completar un curso específico")</label>
+      <select id="achCourseInput"></select>
+    </div>
+    <div class="form-row"><label>Meta (número a alcanzar)</label><input type="number" id="achTargetInput" value="1"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelAchievementBtn">Cancelar</button>
+      <button class="btn btn-primary" id="saveAchievementBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: lección (grande) -->
+<div class="modal-overlay" id="lessonModal">
+  <div class="modal-box modal-box-lg">
+    <h3 id="lessonModalTitle">Nueva lección</h3>
+    <div class="modal-msg" id="lessonModalMsg"></div>
+
+    <div class="form-grid">
+      <div class="form-row"><label>Número de lección</label><input type="number" id="lsnNumber"></div>
+      <div class="form-row">
+        <label>Nivel</label>
+        <select id="lsnLevel"><option value="basico">Básico</option><option value="intermedio">Intermedio</option></select>
+      </div>
+      <div class="form-row"><label>Orden</label><input type="number" id="lsnOrder"></div>
+    </div>
+    <div class="form-row"><label><input type="checkbox" id="lsnPublished" checked> Publicada (visible para los estudiantes)</label></div>
+    <div class="form-row"><label>Título</label><input type="text" id="lsnTitle" placeholder='Nivel 21: Tu Primer Script'></div>
+    <div class="form-row"><label>Código inicial (lo que ve el estudiante al abrir la lección)</label><textarea id="lsnStartCode" class="code-area"></textarea></div>
+    <div class="form-row"><label>Instrucciones — Modo rápido (HTML)</label><textarea id="lsnQuick" class="code-area"></textarea></div>
+    <div class="form-row"><label>Instrucciones — Modo completo (HTML)</label><textarea id="lsnFull" class="code-area" style="min-height:180px;"></textarea></div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="form-row"><label>Mensaje de éxito de la IA (HTML)</label><textarea id="lsnAiSuccess"></textarea></div>
+      <div class="form-row"><label>Pista de error de la IA (HTML)</label><textarea id="lsnAiError"></textarea></div>
+    </div>
+
+    <div class="section-header" style="margin-top:1.4rem;">
+      <h3>Comprobaciones (validación)</h3>
+      <button class="btn btn-ghost btn-sm" id="addRuleBtn">+ Agregar comprobación</button>
+    </div>
+    <div id="rulesWrap"></div>
+    <p class="rule-hint">Una lección puede tener una o varias comprobaciones — todas deben cumplirse para aprobar.</p>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelLessonBtn">Cancelar</button>
+      <button class="btn btn-primary" id="saveLessonBtn">Guardar lección</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script>
+(async function () {
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+
+  if (!KodexaAuth.isReady()) {
+    document.getElementById('gateMsg').textContent = 'Kodexa no está conectado a Supabase todavía.';
+    document.getElementById('gateView').style.display = 'flex';
+    return;
+  }
+  const user = await KodexaAuth.getCurrentUser();
+  if (!user) {
+    document.getElementById('gateMsg').innerHTML = 'Necesitas iniciar sesión. <a href="login.html">Entrar →</a>';
+    document.getElementById('gateView').style.display = 'flex';
+    return;
+  }
+  const isAdmin = await KodexaAuth.isCurrentUserAdmin();
+  if (!isAdmin) {
+    document.getElementById('gateView').style.display = 'flex';
+    return;
+  }
+  document.getElementById('panelView').style.display = 'block';
+
+  // ─── Pestañas ───
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+  function showMsg(el, text, isError) {
+    el.textContent = text;
+    el.className = 'modal-msg show ' + (isError ? 'error' : 'ok');
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // CURSOS
+  // ════════════════════════════════════════════════════════════
+  let allCourses = [];
+
+  async function loadCourses() {
+    document.getElementById('coursesLoadingNote').style.display = 'block';
+    const { data, error } = await kodexaSupabase.from('courses').select('*').order('order_index');
+    document.getElementById('coursesLoadingNote').style.display = 'none';
+    if (error) { console.error(error); return; }
+    allCourses = data || [];
+    renderCoursesTable();
+    populateCourseSelects();
+  }
+
+  function renderCoursesTable() {
+    const tbody = document.getElementById('coursesTableBody');
+    tbody.innerHTML = '';
+    allCourses.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="icon-preview">${c.icon}</span></td>
+        <td><code>${escapeHtml(c.id)}</code></td>
+        <td>${escapeHtml(c.title)}</td>
+        <td><span class="color-swatch" style="background:${c.color}"></span>${escapeHtml(c.color)}</td>
+        <td><span class="badge ${c.coming_soon ? 'badge-no' : 'badge-yes'}">${c.coming_soon ? 'Sí' : 'No'}</span></td>
+        <td>${c.order_index}</td>
+        <td class="row-actions">
+          <button class="btn btn-ghost btn-sm edit-course-btn" data-id="${c.id}">✏️</button>
+          <button class="btn btn-danger btn-sm delete-course-btn" data-id="${c.id}">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('.edit-course-btn').forEach(btn => btn.addEventListener('click', () => openCourseModal(btn.dataset.id)));
+    tbody.querySelectorAll('.delete-course-btn').forEach(btn => btn.addEventListener('click', () => deleteCourse(btn.dataset.id)));
+  }
+
+  let editingCourseId = null;
+  function openCourseModal(id) {
+    editingCourseId = id || null;
+    const c = id ? allCourses.find(x => x.id === id) : null;
+    document.getElementById('courseModalTitle').textContent = c ? 'Editar curso' : 'Nuevo curso';
+    document.getElementById('courseModalMsg').className = 'modal-msg';
+    document.getElementById('courseIdInput').value = c ? c.id : '';
+    document.getElementById('courseIdInput').disabled = !!c;
+    document.getElementById('courseTitleInput').value = c ? c.title : '';
+    document.getElementById('courseIconInput').value = c ? c.icon : '';
+    document.getElementById('courseColorInput').value = c ? c.color : '#3B82F6';
+    document.getElementById('courseComingSoonInput').checked = c ? c.coming_soon : true;
+    document.getElementById('courseOrderInput').value = c ? c.order_index : (allCourses.length + 1);
+    document.getElementById('courseModal').classList.add('show');
+  }
+
+  document.getElementById('newCourseBtn').addEventListener('click', () => openCourseModal(null));
+  document.getElementById('cancelCourseBtn').addEventListener('click', () => document.getElementById('courseModal').classList.remove('show'));
+
+  document.getElementById('saveCourseBtn').addEventListener('click', async () => {
+    const msgEl = document.getElementById('courseModalMsg');
+    const id = document.getElementById('courseIdInput').value.trim().toLowerCase();
+    const payload = {
+      title: document.getElementById('courseTitleInput').value.trim(),
+      icon: document.getElementById('courseIconInput').value.trim(),
+      color: document.getElementById('courseColorInput').value.trim() || '#3B82F6',
+      coming_soon: document.getElementById('courseComingSoonInput').checked,
+      order_index: parseInt(document.getElementById('courseOrderInput').value) || 0
+    };
+    if (!id || !/^[a-z0-9_-]+$/.test(id)) { showMsg(msgEl, 'El ID debe ser solo letras minúsculas, números, - o _.', true); return; }
+    if (!payload.title) { showMsg(msgEl, 'El título es obligatorio.', true); return; }
+
+    const { error } = editingCourseId
+      ? await kodexaSupabase.from('courses').update(payload).eq('id', editingCourseId)
+      : await kodexaSupabase.from('courses').insert({ id, ...payload });
+
+    if (error) { showMsg(msgEl, 'Error: ' + error.message, true); return; }
+    document.getElementById('courseModal').classList.remove('show');
+    loadCourses();
+  });
+
+  async function deleteCourse(id) {
+    if (!confirm(`¿Eliminar el curso "${id}"? Esto también eliminaría sus lecciones si las tiene.`)) return;
+    const { error } = await kodexaSupabase.from('courses').delete().eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    loadCourses();
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // RUTA FULL STACK
+  // ════════════════════════════════════════════════════════════
+  async function loadRoute() {
+    document.getElementById('routeLoadingNote').style.display = 'block';
+    const { data, error } = await kodexaSupabase.from('route_courses').select('course_id, order_index').eq('route_id', 'fullstack').order('order_index');
+    document.getElementById('routeLoadingNote').style.display = 'none';
+    if (error) { console.error(error); return; }
+
+    const list = document.getElementById('routeList');
+    list.innerHTML = '';
+    (data || []).forEach(rc => {
+      const course = allCourses.find(c => c.id === rc.course_id);
+      const row = document.createElement('div');
+      row.className = 'route-row';
+      row.innerHTML = `
+        <span class="route-order">${rc.order_index}</span>
+        <span class="icon-preview">${course ? course.icon : '❓'}</span>
+        <span class="route-name">${course ? escapeHtml(course.title) : rc.course_id}</span>
+        <button class="btn btn-danger btn-sm remove-route-btn" data-id="${rc.course_id}">Quitar</button>
+      `;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.remove-route-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await kodexaSupabase.from('route_courses').delete().eq('route_id', 'fullstack').eq('course_id', btn.dataset.id);
+        loadRoute();
+      });
+    });
+  }
+
+  document.getElementById('addToRouteBtn').addEventListener('click', () => {
+    const sel = document.getElementById('routeAddCourseSelect');
+    sel.innerHTML = allCourses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+    document.getElementById('routeAddMsg').className = 'modal-msg';
+    document.getElementById('routeAddModal').classList.add('show');
+  });
+  document.getElementById('cancelRouteAddBtn').addEventListener('click', () => document.getElementById('routeAddModal').classList.remove('show'));
+  document.getElementById('confirmRouteAddBtn').addEventListener('click', async () => {
+    const courseId = document.getElementById('routeAddCourseSelect').value;
+    const { data: existing } = await kodexaSupabase.from('route_courses').select('order_index').eq('route_id', 'fullstack').order('order_index', { ascending: false }).limit(1);
+    const nextOrder = existing && existing.length ? existing[0].order_index + 1 : 1;
+    const { error } = await kodexaSupabase.from('route_courses').upsert({ route_id: 'fullstack', course_id: courseId, order_index: nextOrder });
+    if (error) { showMsg(document.getElementById('routeAddMsg'), 'Error: ' + error.message, true); return; }
+    document.getElementById('routeAddModal').classList.remove('show');
+    loadRoute();
+  });
+
+  // ════════════════════════════════════════════════════════════
+  // LECCIONES
+  // ════════════════════════════════════════════════════════════
+  let currentLessons = [];
+
+  function populateCourseSelects() {
+    const sel = document.getElementById('lessonCourseSelect');
+    const prev = sel.value;
+    sel.innerHTML = allCourses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+    if (prev && allCourses.some(c => c.id === prev)) sel.value = prev;
+    loadLessons();
+  }
+
+  document.getElementById('lessonCourseSelect').addEventListener('change', loadLessons);
+
+  async function loadLessons() {
+    const courseId = document.getElementById('lessonCourseSelect').value;
+    if (!courseId) return;
+    document.getElementById('lessonsLoadingNote').style.display = 'block';
+    document.getElementById('lessonsLoadingNote').textContent = 'Cargando lecciones…';
+    const { data, error } = await kodexaSupabase.from('lessons').select('*').eq('course_id', courseId).order('order_index');
+    document.getElementById('lessonsLoadingNote').style.display = 'none';
+    if (error) { console.error(error); return; }
+    currentLessons = data || [];
+    renderLessonsTable();
+  }
+
+  function renderLessonsTable() {
+    const tbody = document.getElementById('lessonsTableBody');
+    tbody.innerHTML = '';
+    if (!currentLessons.length) {
+      document.getElementById('lessonsLoadingNote').style.display = 'block';
+      document.getElementById('lessonsLoadingNote').textContent = 'Este curso todavía no tiene lecciones.';
+      return;
+    }
+    currentLessons.forEach(l => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${l.lesson_number}</td>
+        <td>${l.level === 'basico' ? 'Básico' : 'Intermedio'}</td>
+        <td>${escapeHtml(l.title)}</td>
+        <td><span class="badge ${l.published ? 'badge-yes' : 'badge-no'}">${l.published ? 'Sí' : 'No'}</span></td>
+        <td>${l.order_index}</td>
+        <td class="row-actions">
+          <button class="btn btn-ghost btn-sm edit-lesson-btn" data-id="${l.id}">✏️</button>
+          <button class="btn btn-danger btn-sm delete-lesson-btn" data-id="${l.id}">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('.edit-lesson-btn').forEach(btn => btn.addEventListener('click', () => openLessonModal(btn.dataset.id)));
+    tbody.querySelectorAll('.delete-lesson-btn').forEach(btn => btn.addEventListener('click', () => deleteLesson(btn.dataset.id)));
+  }
+
+  // ─── Constructor de comprobaciones (validación) ───
+  // Cada tipo de comprobación usa un subconjunto distinto de estos campos
+  // — el motor real (lesson-engine.js) espera EXACTAMENTE esta forma.
+  const RULE_TYPES = {
+    querySelector:      { label: 'Elemento con texto exacto', fields: ['selector', 'content'] },
+    nestedSelector:     { label: 'Elemento anidado con texto exacto', fields: ['selector', 'content'] },
+    hasAttribute:       { label: 'Elemento con atributo específico', fields: ['selector', 'attribute', 'value'] },
+    hasCssProperty:     { label: 'Elemento con estilo CSS específico', fields: ['selector', 'property', 'value', 'errorHint'] },
+    hasText:            { label: 'La página contiene este texto', fields: ['content'] },
+    runAndCheckConsole: { label: 'La consola imprime este texto', fields: ['expectedOutput'] },
+    multipleConsole:    { label: 'La consola imprime varias líneas', fields: ['expectedOutputMulti'] }
+  };
+  const FIELD_LABELS = {
+    selector: 'Selector CSS (ej. h1, .clase, ul > li)',
+    content: 'Texto esperado',
+    attribute: 'Nombre del atributo',
+    value: 'Valor esperado',
+    property: 'Propiedad CSS (ej. color)',
+    errorHint: 'Pista de error personalizada (opcional)',
+    expectedOutput: 'Texto esperado en consola',
+    expectedOutputMulti: 'Una línea esperada por renglón'
+  };
+
+  function createRuleCard(existingRule) {
+    const card = document.createElement('div');
+    card.className = 'rule-card';
+    const typeOptions = Object.keys(RULE_TYPES).map(t => `<option value="${t}">${RULE_TYPES[t].label}</option>`).join('');
+    card.innerHTML = `
+      <div class="rule-card-top">
+        <select class="rule-type-select">${typeOptions}</select>
+        <button type="button" class="rule-remove-btn">✕</button>
+      </div>
+      <div class="rule-fields"></div>
+    `;
+    card.querySelector('.rule-remove-btn').addEventListener('click', () => card.remove());
+    const typeSelect = card.querySelector('.rule-type-select');
+    typeSelect.addEventListener('change', () => renderRuleFields(card, typeSelect.value));
+
+    if (existingRule) {
+      typeSelect.value = existingRule.type;
+      renderRuleFields(card, existingRule.type, existingRule);
+    } else {
+      renderRuleFields(card, typeSelect.value);
+    }
+    return card;
+  }
+
+  function renderRuleFields(card, type, existingRule) {
+    const wrap = card.querySelector('.rule-fields');
+    const fields = RULE_TYPES[type].fields;
+    wrap.className = 'rule-fields' + (fields.length === 1 ? ' single' : '');
+    wrap.innerHTML = fields.map(f => {
+      const isTextarea = f === 'expectedOutputMulti';
+      let val = '';
+      if (existingRule) {
+        if (f === 'expectedOutputMulti') val = Array.isArray(existingRule.expectedOutput) ? existingRule.expectedOutput.join('\n') : '';
+        else val = existingRule[f] || '';
+      }
+      return `
+        <div class="rule-field visible" data-field="${f}">
+          <label>${FIELD_LABELS[f]}</label>
+          ${isTextarea
+            ? `<textarea rows="3">${escapeHtml(val)}</textarea>`
+            : `<input type="text" value="${escapeHtml(val)}">`}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function collectRuleFromCard(card) {
+    const type = card.querySelector('.rule-type-select').value;
+    const rule = { type };
+    card.querySelectorAll('.rule-field').forEach(fieldEl => {
+      const fieldName = fieldEl.dataset.field;
+      const input = fieldEl.querySelector('input, textarea');
+      if (fieldName === 'expectedOutputMulti') {
+        rule.expectedOutput = input.value.split('\n').map(s => s.trim()).filter(Boolean);
+      } else if (fieldName === 'errorHint') {
+        if (input.value.trim()) rule.errorHint = input.value.trim();
+      } else {
+        rule[fieldName] = input.value;
+      }
+    });
+    return rule;
+  }
+
+  document.getElementById('addRuleBtn').addEventListener('click', () => {
+    document.getElementById('rulesWrap').appendChild(createRuleCard(null));
+  });
+
+  let editingLessonId = null;
+  function openLessonModal(id) {
+    editingLessonId = id || null;
+    const l = id ? currentLessons.find(x => x.id === id) : null;
+    document.getElementById('lessonModalTitle').textContent = l ? 'Editar lección' : 'Nueva lección';
+    document.getElementById('lessonModalMsg').className = 'modal-msg';
+
+    document.getElementById('lsnNumber').value = l ? l.lesson_number : (currentLessons.length ? Math.max(...currentLessons.map(x => x.lesson_number)) + 1 : 1);
+    document.getElementById('lsnLevel').value = l ? l.level : 'basico';
+    document.getElementById('lsnOrder').value = l ? l.order_index : (currentLessons.length + 1);
+    document.getElementById('lsnPublished').checked = l ? l.published : true;
+    document.getElementById('lsnTitle').value = l ? l.title : '';
+    document.getElementById('lsnStartCode').value = l ? l.start_code : '';
+    document.getElementById('lsnQuick').value = l ? l.instructions_quick : '';
+    document.getElementById('lsnFull').value = l ? l.instructions : '';
+    document.getElementById('lsnAiSuccess').value = l && l.ai_mentor ? (l.ai_mentor.success || '') : '';
+    document.getElementById('lsnAiError').value = l && l.ai_mentor ? (l.ai_mentor.errorHint || '') : '';
+
+    const rulesWrap = document.getElementById('rulesWrap');
+    rulesWrap.innerHTML = '';
+    const rules = l ? (Array.isArray(l.validation) ? l.validation : (l.validation && l.validation.type ? [l.validation] : [])) : [];
+    if (rules.length) {
+      rules.forEach(r => rulesWrap.appendChild(createRuleCard(r)));
+    } else {
+      rulesWrap.appendChild(createRuleCard(null));
+    }
+
+    document.getElementById('lessonModal').classList.add('show');
+  }
+
+  document.getElementById('newLessonBtn').addEventListener('click', () => openLessonModal(null));
+  document.getElementById('cancelLessonBtn').addEventListener('click', () => document.getElementById('lessonModal').classList.remove('show'));
+
+  document.getElementById('saveLessonBtn').addEventListener('click', async () => {
+    const msgEl = document.getElementById('lessonModalMsg');
+    const courseId = document.getElementById('lessonCourseSelect').value;
+    const title = document.getElementById('lsnTitle').value.trim();
+    const lessonNumber = parseInt(document.getElementById('lsnNumber').value);
+
+    if (!title) { showMsg(msgEl, 'El título es obligatorio.', true); return; }
+    if (!lessonNumber) { showMsg(msgEl, 'El número de lección es obligatorio.', true); return; }
+
+    const ruleCards = Array.from(document.getElementById('rulesWrap').children);
+    if (!ruleCards.length) { showMsg(msgEl, 'Agrega al menos una comprobación.', true); return; }
+    const rules = ruleCards.map(collectRuleFromCard);
+    const validation = rules.length === 1 ? rules[0] : rules;
+
+    const aiSuccess = document.getElementById('lsnAiSuccess').value.trim();
+    const aiError = document.getElementById('lsnAiError').value.trim();
+
+    const payload = {
+      course_id: courseId,
+      lesson_number: lessonNumber,
+      level: document.getElementById('lsnLevel').value,
+      title,
+      instructions: document.getElementById('lsnFull').value,
+      instructions_quick: document.getElementById('lsnQuick').value,
+      start_code: document.getElementById('lsnStartCode').value,
+      validation,
+      ai_mentor: { success: aiSuccess, errorHint: aiError },
+      order_index: parseInt(document.getElementById('lsnOrder').value) || 0,
+      published: document.getElementById('lsnPublished').checked
+    };
+
+    const { error } = editingLessonId
+      ? await kodexaSupabase.from('lessons').update(payload).eq('id', editingLessonId)
+      : await kodexaSupabase.from('lessons').insert(payload);
+
+    if (error) { showMsg(msgEl, 'Error: ' + error.message, true); return; }
+    document.getElementById('lessonModal').classList.remove('show');
+    loadLessons();
+  });
+
+  async function deleteLesson(id) {
+    if (!confirm('¿Eliminar esta lección? Esta acción no se puede deshacer.')) return;
+    const { error } = await kodexaSupabase.from('lessons').delete().eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    loadLessons();
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // LOGROS
+  // ════════════════════════════════════════════════════════════
+  let allAchievements = [];
+  const CRITERIA_LABELS = {
+    lessons_total: 'Lecciones completadas', streak_best: 'Mejor racha', level: 'Nivel',
+    course_complete: 'Completar curso', hours_studied: 'Horas estudiadas',
+    precision_run: 'Aciertos seguidos', projects_count: 'Proyectos guardados'
+  };
+
+  async function loadAchievements() {
+    document.getElementById('achievementsLoadingNote').style.display = 'block';
+    const { data, error } = await kodexaSupabase.from('achievements_catalog').select('*').order('category').order('order_index');
+    document.getElementById('achievementsLoadingNote').style.display = 'none';
+    if (error) { console.error(error); return; }
+    allAchievements = data || [];
+    renderAchievementsTable();
+  }
+
+  function renderAchievementsTable() {
+    const tbody = document.getElementById('achievementsTableBody');
+    tbody.innerHTML = '';
+    allAchievements.forEach(a => {
+      const tr = document.createElement('tr');
+      const criteriaText = a.criteria_type === 'course_complete'
+        ? `${CRITERIA_LABELS[a.criteria_type]} (${a.criteria_course || '—'})`
+        : CRITERIA_LABELS[a.criteria_type] || a.criteria_type;
+      tr.innerHTML = `
+        <td><span class="icon-preview">${a.icon}</span></td>
+        <td>${escapeHtml(a.name)}<div style="color:var(--gray);font-size:0.75rem;">${escapeHtml(a.description || '')}</div></td>
+        <td>${escapeHtml(a.category)}</td>
+        <td>${criteriaText}</td>
+        <td>${a.criteria_target}</td>
+        <td class="row-actions">
+          <button class="btn btn-ghost btn-sm edit-ach-btn" data-id="${a.id}">✏️</button>
+          <button class="btn btn-danger btn-sm delete-ach-btn" data-id="${a.id}">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('.edit-ach-btn').forEach(btn => btn.addEventListener('click', () => openAchievementModal(btn.dataset.id)));
+    tbody.querySelectorAll('.delete-ach-btn').forEach(btn => btn.addEventListener('click', () => deleteAchievement(btn.dataset.id)));
+  }
+
+  function toggleAchCourseRow() {
+    document.getElementById('achCourseRow').style.display =
+      document.getElementById('achCriteriaTypeInput').value === 'course_complete' ? 'block' : 'none';
+  }
+  document.getElementById('achCriteriaTypeInput').addEventListener('change', toggleAchCourseRow);
+
+  let editingAchievementId = null;
+  function openAchievementModal(id) {
+    editingAchievementId = id || null;
+    const a = id ? allAchievements.find(x => x.id === id) : null;
+    document.getElementById('achievementModalTitle').textContent = a ? 'Editar logro' : 'Nuevo logro';
+    document.getElementById('achievementModalMsg').className = 'modal-msg';
+    document.getElementById('achIdInput').value = a ? a.id : '';
+    document.getElementById('achIdInput').disabled = !!a;
+    document.getElementById('achNameInput').value = a ? a.name : '';
+    document.getElementById('achIconInput').value = a ? a.icon : '🏆';
+    document.getElementById('achDescInput').value = a ? a.description : '';
+    document.getElementById('achCategoryInput').value = a ? a.category : 'general';
+    document.getElementById('achCriteriaTypeInput').value = a ? a.criteria_type : 'lessons_total';
+
+    const courseSel = document.getElementById('achCourseInput');
+    courseSel.innerHTML = allCourses.filter(c => !c.coming_soon).map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+    if (a && a.criteria_course) courseSel.value = a.criteria_course;
+
+    document.getElementById('achTargetInput').value = a ? a.criteria_target : 1;
+    toggleAchCourseRow();
+    document.getElementById('achievementModal').classList.add('show');
+  }
+
+  document.getElementById('newAchievementBtn').addEventListener('click', () => openAchievementModal(null));
+  document.getElementById('cancelAchievementBtn').addEventListener('click', () => document.getElementById('achievementModal').classList.remove('show'));
+
+  document.getElementById('saveAchievementBtn').addEventListener('click', async () => {
+    const msgEl = document.getElementById('achievementModalMsg');
+    const id = document.getElementById('achIdInput').value.trim().toLowerCase();
+    const criteriaType = document.getElementById('achCriteriaTypeInput').value;
+    const payload = {
+      name: document.getElementById('achNameInput').value.trim(),
+      icon: document.getElementById('achIconInput').value.trim() || '🏆',
+      description: document.getElementById('achDescInput').value.trim(),
+      category: document.getElementById('achCategoryInput').value,
+      criteria_type: criteriaType,
+      criteria_course: criteriaType === 'course_complete' ? document.getElementById('achCourseInput').value : null,
+      criteria_target: parseFloat(document.getElementById('achTargetInput').value) || 1,
+      order_index: allAchievements.length + 1
+    };
+    if (!id || !/^[a-z0-9_-]+$/.test(id)) { showMsg(msgEl, 'El ID debe ser solo letras minúsculas, números, - o _.', true); return; }
+    if (!payload.name) { showMsg(msgEl, 'El nombre es obligatorio.', true); return; }
+
+    const { error } = editingAchievementId
+      ? await kodexaSupabase.from('achievements_catalog').update(payload).eq('id', editingAchievementId)
+      : await kodexaSupabase.from('achievements_catalog').insert({ id, ...payload });
+
+    if (error) { showMsg(msgEl, 'Error: ' + error.message, true); return; }
+    document.getElementById('achievementModal').classList.remove('show');
+    loadAchievements();
+  });
+
+  async function deleteAchievement(id) {
+    if (!confirm(`¿Eliminar el logro "${id}"? Los usuarios que ya lo tengan lo perderán de su vitrina.`)) return;
+    const { error } = await kodexaSupabase.from('achievements_catalog').delete().eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    loadAchievements();
+  }
+
+  // ─── Arranque ───
+  await loadCourses();
+  await loadRoute();
+  await loadAchievements();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Iniciar sesión</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --blue-dim: #1D4ED8; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --red: #FB7185; --border: rgba(59,130,246,0.15);
+  }
+  body {
+    background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  }
+  .auth-box { width: 100%; max-width: 380px; }
+  .auth-logo {
+    text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700;
+    margin-bottom: 1.8rem; display: block; color: var(--white); text-decoration: none;
+  }
+  .auth-logo span { color: var(--blue); }
+  .auth-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 1.8rem; }
+  .auth-tabs { display: flex; background: var(--bg3); border-radius: 10px; padding: 0.25rem; margin-bottom: 1.4rem; }
+  .auth-tab { flex: 1; text-align: center; padding: 0.55rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--gray); }
+  .auth-tab.active { background: var(--blue); color: white; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--gray); margin-bottom: 0.4rem; }
+  .form-row input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.65rem 0.85rem; color: var(--white); font-family: inherit; font-size: 0.9rem;
+  }
+  .form-row input:focus { outline: none; border-color: var(--blue); }
+  .form-row select {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.65rem 0.85rem; color: var(--white); font-family: inherit; font-size: 0.9rem;
+  }
+  .form-row select:focus { outline: none; border-color: var(--blue); }
+  .form-hint { font-size: 0.72rem; color: var(--gray); margin-top: 0.3rem; }
+  .submit-btn {
+    width: 100%; background: var(--blue); color: white; border: none; padding: 0.75rem;
+    border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; margin-top: 0.4rem;
+  }
+  .submit-btn:hover { background: var(--blue-dim); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .auth-msg { font-size: 0.82rem; padding: 0.6rem 0.8rem; border-radius: 8px; margin-bottom: 1rem; display: none; }
+  .auth-msg.error { display: block; background: rgba(251,113,133,0.1); border: 1px solid rgba(251,113,133,0.3); color: var(--red); }
+  .auth-msg.success { display: block; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--green); }
+  .auth-msg.warning { display: block; background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.3); color: #EAB308; }
+  .back-home { display: block; text-align: center; margin-top: 1.2rem; color: var(--gray); text-decoration: none; font-size: 0.82rem; }
+  .back-home:hover { color: var(--white); }
+</style>
+</head>
+<body>
+
+<div class="auth-box">
+  <a href="index.html" class="auth-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-mode="login" data-i18n="login.tabLogin">Iniciar sesión</div>
+      <div class="auth-tab" data-mode="register" data-i18n="login.tabRegister">Crear cuenta</div>
+    </div>
+
+    <div class="auth-msg" id="authMsg"></div>
+
+    <!-- LOGIN -->
+    <form id="loginForm">
+      <div class="form-row">
+        <label data-i18n="login.correo">Correo</label>
+        <input type="email" id="loginEmail" required autocomplete="email">
+      </div>
+      <div class="form-row">
+        <label data-i18n="login.contrasena">Contraseña</label>
+        <input type="password" id="loginPassword" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="submit-btn" id="loginBtn" data-i18n="login.entrar">Entrar</button>
+      <a href="#" id="forgotPasswordLink" class="back-home" style="margin-top:0.9rem;font-size:0.8rem;" data-i18n="login.olvidasteContrasena">¿Olvidaste tu contraseña?</a>
+    </form>
+
+    <!-- RECUPERAR CONTRASEÑA: paso 1, pedir correo -->
+    <form id="forgotForm" style="display:none;">
+      <div class="form-row">
+        <label data-i18n="login.correo">Correo</label>
+        <input type="email" id="forgotEmail" required autocomplete="email">
+        <div class="form-hint" data-i18n="login.enviaremosEnlace">Te enviaremos un enlace para crear una contraseña nueva.</div>
+      </div>
+      <button type="submit" class="submit-btn" id="forgotBtn" data-i18n="login.enviarEnlace">Enviar enlace</button>
+      <a href="#" id="backToLoginLink" class="back-home" style="margin-top:0.9rem;font-size:0.8rem;" data-i18n="login.volverIniciarSesion">← Volver a iniciar sesión</a>
+    </form>
+
+    <!-- RECUPERAR CONTRASEÑA: paso 2, definir contraseña nueva (llega desde el enlace del correo) -->
+    <form id="resetForm" style="display:none;">
+      <div class="form-row">
+        <label data-i18n="login.contrasenaNueva">Contraseña nueva</label>
+        <input type="password" id="resetPassword" required minlength="6" autocomplete="new-password">
+        <div class="form-hint" data-i18n="login.minimo6">Mínimo 6 caracteres.</div>
+      </div>
+      <button type="submit" class="submit-btn" id="resetBtn" data-i18n="login.guardarContrasena">Guardar contraseña</button>
+    </form>
+
+    <!-- REGISTRO -->
+    <form id="registerForm" style="display:none;">
+      <div class="form-row">
+        <label data-i18n="login.nombreUsuario">Nombre de usuario</label>
+        <input type="text" id="regUsername" required pattern="[a-zA-Z0-9_]{3,20}" placeholder="ej. oscar_dev">
+        <div class="form-hint" data-i18n="login.hintUsername">3-20 caracteres, sin espacios. Será tu URL pública: kodexa.com/perfil?u=usuario</div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="login.nombreCompleto">Nombre completo</label>
+        <input type="text" id="regFullName" required data-i18n-attr="placeholder" data-i18n="login.placeholderNombreReal" placeholder="Tu nombre real">
+        <div class="form-hint" data-i18n="login.hintCertificados">Así aparecerás en tus certificados.</div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="login.correo">Correo</label>
+        <input type="email" id="regEmail" required autocomplete="email">
+      </div>
+      <div class="form-row">
+        <label data-i18n="login.contrasena">Contraseña</label>
+        <input type="password" id="regPassword" required minlength="6" autocomplete="new-password">
+        <div class="form-hint" data-i18n="login.minimo6">Mínimo 6 caracteres.</div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="login.genero">Género</label>
+        <select id="regGender">
+          <option value="" data-i18n="login.generoPrefNo">Prefiero no decirlo</option>
+          <option value="femenino" data-i18n="login.generoF">Femenino</option>
+          <option value="masculino" data-i18n="login.generoM">Masculino</option>
+          <option value="otro" data-i18n="login.generoOtro">Otro</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn" id="registerBtn" data-i18n="login.crearCuenta">Crear cuenta</button>
+    </form>
+  </div>
+
+  <a href="index.html" class="back-home" data-i18n="nav.volverInicio">← Volver al inicio</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script>
+(function () {
+  const tabsWrap = document.querySelector('.auth-tabs');
+  const tabs = document.querySelectorAll('.auth-tab');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const forgotForm = document.getElementById('forgotForm');
+  const resetForm = document.getElementById('resetForm');
+  const msg = document.getElementById('authMsg');
+  const allForms = { login: loginForm, register: registerForm, forgot: forgotForm, reset: resetForm };
+
+  function showForm(name) {
+    Object.keys(allForms).forEach(k => { allForms[k].style.display = k === name ? 'block' : 'none'; });
+    tabsWrap.style.display = (name === 'login' || name === 'register') ? 'flex' : 'none';
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === name));
+    msg.className = 'auth-msg';
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => showForm(tab.dataset.mode));
+  });
+
+  function showMsg(text, type) {
+    msg.textContent = text;
+    msg.className = 'auth-msg ' + type;
+  }
+
+  if (!KodexaAuth.isReady()) {
+    showMsg('Kodexa aún no está conectado a Supabase. El administrador debe configurar supabase-config.js.', 'warning');
+    document.getElementById('loginBtn').disabled = true;
+    document.getElementById('registerBtn').disabled = true;
+    document.getElementById('forgotBtn').disabled = true;
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    const result = await KodexaAuth.login(email, password);
+    btn.disabled = false; btn.textContent = 'Entrar';
+
+    if (result.error) { showMsg(result.error, 'error'); return; }
+
+    showMsg('¡Bienvenido de vuelta! Sincronizando tu progreso…', 'success');
+    if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+  });
+
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true; btn.textContent = 'Creando cuenta…';
+    const username = document.getElementById('regUsername').value.trim();
+    const fullName = document.getElementById('regFullName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const gender = document.getElementById('regGender').value;
+
+    const result = await KodexaAuth.register(email, password, username, fullName, gender);
+    btn.disabled = false; btn.textContent = 'Crear cuenta';
+
+    if (result.error) { showMsg(result.error, 'error'); return; }
+
+    if (result.needsEmailConfirmation) {
+      showMsg('¡Cuenta creada! Revisa tu correo para confirmar tu cuenta antes de iniciar sesión.', 'success');
+      return;
+    }
+
+    showMsg('¡Cuenta creada! Subiendo tu progreso actual a la nube…', 'success');
+    if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+  });
+
+  // ─── Recuperación de contraseña: paso 1 (pedir correo) ───
+  document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    showForm('forgot');
+  });
+  document.getElementById('backToLoginLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    showForm('login');
+  });
+
+  forgotForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('forgotBtn');
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    const email = document.getElementById('forgotEmail').value.trim();
+
+    const result = await KodexaAuth.requestPasswordReset(email);
+    btn.disabled = false; btn.textContent = 'Enviar enlace';
+
+    if (result.error) { showMsg(result.error, 'error'); return; }
+    showMsg('Listo. Revisa tu correo y sigue el enlace para crear una contraseña nueva.', 'success');
+  });
+
+  // ─── Recuperación de contraseña: paso 2 (llega desde el enlace del correo) ───
+  // Supabase agrega "type=recovery" al hash (#) de la URL de redirección y
+  // crea una sesión temporal — solo válida para cambiar la contraseña.
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('resetBtn');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    const password = document.getElementById('resetPassword').value;
+
+    const result = await KodexaAuth.updatePassword(password);
+    btn.disabled = false; btn.textContent = 'Guardar contraseña';
+
+    if (result.error) { showMsg(result.error, 'error'); return; }
+    showMsg('¡Contraseña actualizada! Sincronizando tu progreso…', 'success');
+    if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+  });
+
+  // ─── Modo inicial de la página ───
+  // - Si venimos de un enlace de recuperación de contraseña, mostrar ese form.
+  // - Si venimos con ?mode=register (ej. botón "Crear cuenta" de la página
+  //   principal), abrir directamente la pestaña de registro.
+  if (window.location.hash.includes('type=recovery')) {
+    showForm('reset');
+  } else if (new URLSearchParams(window.location.search).get('mode') === 'register') {
+    showForm('register');
+  } else {
+    showForm('login');
+  }
+})();
+</script>
+
+</body>
+</html>

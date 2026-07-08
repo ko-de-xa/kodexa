@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Proyecto Final</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --blue-dim: #1D4ED8; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15);
+  }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; line-height: 1.5; overflow: hidden; }
+
+  nav {
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.2rem; background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+  .nav-logo span { color: var(--blue); }
+  .nav-back { color: var(--gray); text-decoration: none; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+  .nav-back:hover { color: var(--white); }
+
+  #lockedView {
+    display: none; height: calc(100vh - 56px); align-items: center; justify-content: center; padding: 2rem;
+  }
+  .locked-box { text-align: center; max-width: 380px; }
+  .locked-box .emoji { font-size: 3rem; margin-bottom: 1rem; }
+  .locked-box h2 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.6rem; }
+  .locked-box p { color: var(--gray); font-size: 0.9rem; margin-bottom: 1.4rem; }
+  .locked-box a { background: var(--blue); color: white; text-decoration: none; padding: 0.7rem 1.3rem; border-radius: 10px; font-weight: 700; font-size: 0.88rem; }
+
+  #mainView { display: none; height: calc(100vh - 56px); flex-direction: column; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 1rem;
+    background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .toolbar-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; }
+  .toolbar-spacer { flex: 1; }
+  .tbtn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--white);
+    padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .tbtn:hover { background: #2c3a55; }
+  .tbtn.primary { background: var(--purple); border-color: var(--purple); }
+  .tbtn.primary:hover { background: #9333ea; }
+  .checklist-toggle { display: none; }
+  @media (max-width: 880px) { .checklist-toggle { display: inline-block; } }
+
+  .work-area { flex: 1; display: flex; overflow: hidden; }
+  .brief-pane {
+    width: 300px; flex-shrink: 0; overflow-y: auto; background: var(--bg2); border-right: 1px solid var(--border);
+    padding: 1.3rem;
+  }
+  .brief-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.3rem; }
+  .brief-tagline { color: var(--gray); font-size: 0.82rem; margin-bottom: 1rem; }
+  .brief-text { font-size: 0.85rem; color: #CBD5E1; margin-bottom: 1.2rem; }
+  .brief-text p { margin-bottom: 0.6rem; }
+  .checklist-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--gray); }
+  .checklist-item {
+    display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.83rem;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-check { flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; margin-top: 0.1rem; }
+  .checklist-check.done { background: rgba(34,197,94,0.2); color: var(--green); }
+  .checklist-check.pending { background: var(--bg3); color: var(--gray); border: 1px solid var(--border); }
+  .checklist-item.done .checklist-text { color: var(--gray); text-decoration: line-through; }
+  .checklist-progress { font-size: 0.78rem; color: var(--purple); font-weight: 700; margin-top: 1rem; text-align: center; }
+
+  .editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; border-right: 1px solid var(--border); }
+  .preview-pane { flex: 1; background: white; }
+  #projCodeInput { display: none; }
+  #previewFrame { width: 100%; height: 100%; border: none; }
+
+  .cm-s-vscode-dark.CodeMirror { background: #1E1E1E; color: #D4D4D4; height: 100%; }
+  .cm-s-vscode-dark .CodeMirror-gutters { background: #1E1E1E; border-right: 1px solid #2D2D2D; }
+  .cm-s-vscode-dark .CodeMirror-linenumber { color: #858585; }
+  .cm-s-vscode-dark .CodeMirror-cursor { border-left: 1.5px solid #AEAFAD; }
+  .cm-s-vscode-dark .CodeMirror-selected { background: #264F78; }
+  .cm-s-vscode-dark .CodeMirror-activeline-background { background: rgba(255,255,255,0.04); }
+  .cm-s-vscode-dark .cm-keyword { color: #569CD6; } .cm-s-vscode-dark .cm-atom { color: #569CD6; }
+  .cm-s-vscode-dark .cm-builtin { color: #4EC9B0; } .cm-s-vscode-dark .cm-def { color: #DCDCAA; }
+  .cm-s-vscode-dark .cm-variable { color: #9CDCFE; } .cm-s-vscode-dark .cm-string { color: #CE9178; }
+  .cm-s-vscode-dark .cm-comment { color: #6A9955; font-style: italic; } .cm-s-vscode-dark .cm-number { color: #B5CEA8; }
+  .cm-s-vscode-dark .cm-tag { color: #569CD6; } .cm-s-vscode-dark .cm-attribute { color: #9CDCFE; }
+  .cm-minimap-wrap { position: absolute; top: 0; right: 0; bottom: 0; width: 50px; overflow: hidden; background: #1E1E1E; border-left: 1px solid #2D2D2D; z-index: 5; }
+  .cm-minimap-content { position: absolute; top: 0; left: 0; right: 0; transform-origin: top left; font-family: 'JetBrains Mono', monospace; white-space: pre; pointer-events: none; }
+  .cm-minimap-viewport { position: absolute; left: 0; right: 0; background: rgba(255,255,255,0.07); }
+  .CodeMirror.cm-has-minimap { padding-right: 50px; }
+
+  @media (max-width: 880px) {
+    .work-area { flex-direction: column; }
+    .brief-pane { width: 100%; max-height: 40vh; display: none; border-right: none; border-bottom: 1px solid var(--border); }
+    .brief-pane.show { display: block; }
+    .cm-minimap-wrap { display: none; }
+  }
+
+  .celebrate-banner {
+    display: none; background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(59,130,246,0.1));
+    border-bottom: 1px solid rgba(168,85,247,0.3); padding: 0.7rem 1rem; text-align: center; font-size: 0.85rem;
+  }
+  .celebrate-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+  <a href="#" class="nav-back" id="backLink">← Volver al curso</a>
+</nav>
+
+<div id="lockedView">
+  <div class="locked-box">
+    <div class="emoji">🔒</div>
+    <h2>Proyecto final bloqueado</h2>
+    <p id="lockedMsg">Termina el 100% del curso para desbloquear tu proyecto final.</p>
+    <a href="#" id="lockedBackBtn">Ir al curso</a>
+  </div>
+</div>
+
+<div id="mainView">
+  <div class="celebrate-banner" id="celebrateBanner">🎉 ¡Cumples con toda la checklist! Cuando quieras, guárdalo abajo.</div>
+  <div class="toolbar">
+    <button class="tbtn checklist-toggle" id="checklistToggleBtn">📋 Checklist</button>
+    <div class="toolbar-title" id="toolbarTitle">Proyecto Final</div>
+    <div class="toolbar-spacer"></div>
+    <button class="tbtn" id="formatBtn">🪄 Formatear</button>
+    <button class="tbtn primary" id="saveBtn">💾 Guardar como Proyecto Final</button>
+  </div>
+  <div class="work-area">
+    <div class="brief-pane" id="briefPane">
+      <div class="brief-title" id="briefTitle"></div>
+      <div class="brief-tagline" id="briefTagline"></div>
+      <div class="brief-text" id="briefText"></div>
+      <div class="checklist-title">Checklist de autoevaluación</div>
+      <div id="checklistBox"></div>
+      <div class="checklist-progress" id="checklistProgress"></div>
+    </div>
+    <div class="editor-pane">
+      <textarea id="projCodeInput"></textarea>
+    </div>
+    <div class="preview-pane">
+      <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-html.min.js"></script>
+<script src="editor-utils.js"></script>
+<script src="lessons.js"></script>
+<script src="kodexa-content.js"></script>
+<script src="final-projects.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script>
+(async function () {
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  // Fase 3 del CMS: espera a que el contenido real (cursos/lecciones) intente
+  // cargarse desde la base de datos antes de leer lessonModules/COURSE_CATALOG —
+  // si la base de datos no responde, KodexaContent deja el respaldo de lessons.js.
+  if (typeof KodexaContent !== 'undefined') await KodexaContent.ready();
+  if (typeof KodexaState !== 'undefined') KodexaState.startSession();
+
+  const params = new URLSearchParams(location.search);
+  const courseParam = params.get('curso') === 'js' ? 'javascript' : (params.get('curso') || 'html');
+  const brief = FINAL_PROJECTS[courseParam];
+  const courseLinkParam = courseParam === 'javascript' ? 'js' : courseParam;
+
+  document.getElementById('backLink').href = `niveles.html?modo=individual&curso=${courseLinkParam}`;
+  document.getElementById('lockedBackBtn').href = `niveles.html?modo=individual&curso=${courseLinkParam}`;
+
+  if (!brief) {
+    document.getElementById('lockedMsg').textContent = 'Este curso todavía no tiene un proyecto final guiado.';
+    document.getElementById('lockedView').style.display = 'flex';
+    return;
+  }
+
+  const track = KodexaState.loadTrack('individual', courseParam);
+  const courseLessons = lessonModules[courseParam].lessons;
+  const unlocked = courseLessons.length > 0 && courseLessons.every(l => track.completed.includes(l.id));
+
+  if (!unlocked) {
+    const done = courseLessons.filter(l => track.completed.includes(l.id)).length;
+    document.getElementById('lockedMsg').textContent = `Vas en ${done} de ${courseLessons.length} niveles del curso. Termina el 100% para desbloquear "${brief.title}".`;
+    document.getElementById('lockedView').style.display = 'flex';
+    return;
+  }
+
+  document.getElementById('mainView').style.display = 'flex';
+  document.title = `Kodexa — ${brief.title}`;
+  document.getElementById('toolbarTitle').textContent = brief.title;
+  document.getElementById('briefTitle').textContent = brief.title;
+  document.getElementById('briefTagline').textContent = brief.tagline;
+  document.getElementById('briefText').innerHTML = brief.brief;
+
+  const checklistBox = document.getElementById('checklistBox');
+  brief.requirements.forEach(req => {
+    const item = document.createElement('div');
+    item.className = 'checklist-item';
+    item.dataset.reqId = req.id;
+    item.innerHTML = `
+      <div class="checklist-check pending">○</div>
+      <div class="checklist-text">${req.text}</div>
+    `;
+    checklistBox.appendChild(item);
+  });
+
+  function updateChecklist(code) {
+    let doneCount = 0;
+    brief.requirements.forEach(req => {
+      const item = checklistBox.querySelector(`[data-req-id="${req.id}"]`);
+      const check = item.querySelector('.checklist-check');
+      let isDone = false;
+      try { isDone = !!req.check(code); } catch (e) { isDone = false; }
+      item.classList.toggle('done', isDone);
+      check.classList.toggle('done', isDone);
+      check.classList.toggle('pending', !isDone);
+      check.textContent = isDone ? '✓' : '○';
+      if (isDone) doneCount++;
+    });
+    document.getElementById('checklistProgress').textContent = `${doneCount} de ${brief.requirements.length} completados`;
+    document.getElementById('celebrateBanner').classList.toggle('show', doneCount === brief.requirements.length);
+  }
+
+  const textarea = document.getElementById('projCodeInput');
+  const cmEditor = CodeMirror.fromTextArea(textarea, {
+    mode: 'htmlmixed', theme: 'vscode-dark', lineNumbers: true, matchBrackets: true, autoCloseTags: true,
+    indentUnit: 2, tabSize: 2, indentWithTabs: false, styleActiveLine: true,
+    gutters: ['CodeMirror-linenumbers'], extraKeys: buildEditorKeymap(null, () => formatCodeMirror(cmEditor))
+  });
+  cmEditor.setOption('extraKeys', buildEditorKeymap(cmEditor, () => formatCodeMirror(cmEditor)));
+  cmEditor.getWrapperElement().style.height = '100%';
+  attachMinimap(cmEditor);
+  setTimeout(() => cmEditor.refresh(), 50);
+  window.addEventListener('resize', () => cmEditor.refresh());
+
+  const gState = KodexaState.load();
+  const existing = (gState.projects || []).find(pr => pr.type === 'final' && pr.finalProjectCourse === courseParam);
+  cmEditor.setValue(existing ? existing.html : brief.starterCode);
+
+  function updatePreview() {
+    const code = cmEditor.getValue();
+    document.getElementById('previewFrame').srcdoc = code;
+    updateChecklist(code);
+  }
+  let debounceTimer;
+  cmEditor.on('change', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updatePreview, 350);
+  });
+  updatePreview();
+
+  document.getElementById('formatBtn').addEventListener('click', () => formatCodeMirror(cmEditor));
+
+  document.getElementById('checklistToggleBtn').addEventListener('click', () => {
+    document.getElementById('briefPane').classList.toggle('show');
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('saveBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Guardando…'; btn.disabled = true;
+
+    KodexaState.saveProject({
+      id: existing ? existing.id : undefined,
+      title: brief.title,
+      type: 'final',
+      html: cmEditor.getValue(),
+      published: existing ? existing.published : false,
+      finalProjectCourse: courseParam
+    });
+
+    if (typeof KodexaSync !== 'undefined') await KodexaSync.pushNow();
+
+    btn.textContent = '✓ Guardado';
+    setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1800);
+  });
+})();
+</script>
+
+</body>
+</html>

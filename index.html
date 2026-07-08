@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Aprende a programar</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A;
+    --bg2: #1E293B;
+    --bg3: #243047;
+    --blue: #3B82F6;
+    --blue-dim: #1D4ED8;
+    --green: #22C55E;
+    --white: #F8FAFC;
+    --gray: #94A3B8;
+    --orange: #F97316;
+    --yellow: #EAB308;
+    --purple: #A855F7;
+    --border: rgba(59,130,246,0.15);
+    --glow: rgba(59,130,246,0.25);
+    --cyan: #22D3EE;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    background: rgba(15,23,42,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .nav-logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex; gap: 1.5rem; list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    display: flex; gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--white); border-color: var(--blue); }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    box-shadow: 0 0 20px rgba(59,130,246,0.3);
+  }
+  .btn-primary:hover {
+    background: #2563EB;
+    box-shadow: 0 0 30px rgba(59,130,246,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-green {
+    background: var(--green);
+    color: #052e16;
+    box-shadow: 0 0 20px rgba(34,197,94,0.3);
+  }
+  .btn-green:hover {
+    background: #16A34A;
+    box-shadow: 0 0 30px rgba(34,197,94,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-lg { padding: 0.85rem 2rem; font-size: 1rem; border-radius: 10px; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 100px 2rem 4rem;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Floating code particles */
+  .particle {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--blue);
+    opacity: 0.18;
+    pointer-events: none;
+    animation: floatParticle linear infinite;
+  }
+
+  @keyframes floatParticle {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.18; }
+    90% { opacity: 0.18; }
+    100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    max-width: 820px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 100px;
+    font-size: 0.8rem;
+    color: var(--blue);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    margin-bottom: 2rem;
+  }
+
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title .accent { color: var(--blue); }
+  .hero-title .accent-green { color: var(--green); }
+
+  .cursor {
+    display: inline-block;
+    width: 3px; height: 1em;
+    background: var(--blue);
+    vertical-align: middle;
+    margin-left: 4px;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-sub {
+    color: var(--gray);
+    font-size: 1.15rem;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-top: 0.2rem;
+  }
+
+  /* ─── SECTION ─── */
+  section { padding: 6rem 2rem; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--blue);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .section-label::before {
+    content: '//';
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    color: var(--gray);
+    font-size: 1rem;
+    max-width: 540px;
+    line-height: 1.7;
+  }
+
+  .section-head { margin-bottom: 3.5rem; }
+
+  /* ─── CURSOS ─── */
+  #cursos { background: var(--bg); }
+
+  .courses-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1.25rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .course-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-card.locked { opacity: 0.6; }
+  .course-card.locked:hover { transform: none !important; border-color: var(--border) !important; }
+
+  .lock-note {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--gray);
+    margin-bottom: 0.9rem;
+  }
+  .lock-note svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .card-desc { flex: 1; }
+
+  .course-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+
+  .course-card.fullstack::before { background: radial-gradient(circle at top left, rgba(59,130,246,0.08), transparent 60%); }
+  .course-card.html::before { background: radial-gradient(circle at top left, rgba(249,115,22,0.08), transparent 60%); }
+  .course-card.css::before { background: radial-gradient(circle at top left, rgba(59,130,246,0.08), transparent 60%); }
+  .course-card.js::before { background: radial-gradient(circle at top left, rgba(234,179,8,0.08), transparent 60%); }
+
+  .course-card:hover { transform: translateY(-4px); border-color: rgba(59,130,246,0.35); }
+  .course-card:hover::before { opacity: 1; }
+
+  .course-card.fullstack { grid-column: span 2; }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .card-tag {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .tag-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .tag-orange { background: rgba(249,115,22,0.15); color: var(--orange); }
+  .tag-cyan { background: rgba(6,182,212,0.15); color: #22D3EE; }
+  .tag-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-desc {
+    color: var(--gray);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-meta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-item {
+    display: flex; align-items: center; gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+
+  .meta-item svg { width: 14px; height: 14px; }
+
+  .progress-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--gray);
+    margin-bottom: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .progress-label strong { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .fill-blue { background: var(--blue); }
+  .fill-orange { background: var(--orange); }
+  .fill-cyan { background: #22D3EE; }
+  .fill-yellow { background: var(--yellow); }
+
+  .card-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 8px;
+    color: var(--blue);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .card-btn:hover {
+    background: var(--blue);
+    color: var(--white);
+  }
+
+  /* ─── EDITOR PREVIEW ─── */
+  #editor {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
+  }
+
+  .editor-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  }
+
+  .editor-toolbar {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toolbar-dots {
+    display: flex; gap: 6px;
+  }
+
+  .dot-btn {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot-red { background: #FF5F56; }
+  .dot-yellow { background: #FFBD2E; }
+  .dot-green { background: #27C93F; }
+
+  .toolbar-tabs {
+    display: flex; gap: 0.25rem; margin-left: 1rem;
+  }
+
+  .tab {
+    padding: 0.25rem 1rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: var(--gray);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--bg);
+    color: var(--white);
+  }
+
+  .editor-body {
+    display: grid;
+    grid-template-columns: 280px 1fr 1fr;
+    min-height: 440px;
+  }
+
+  .editor-panel {
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    overflow-y: auto;
+  }
+
+  .editor-panel:last-child { border-right: none; }
+
+  .panel-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .lesson-step {
+    display: flex; gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.875rem;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .lesson-step:hover, .lesson-step.active {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59,130,246,0.25);
+  }
+
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gray);
+    flex-shrink: 0;
+  }
+
+  .lesson-step.done .step-num {
+    background: var(--green);
+    color: #052e16;
+  }
+
+  .step-text {
+    font-size: 0.8rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  .lesson-step.active .step-text { color: var(--white); }
+
+  .code-area {
+    background: #0D1117;
+    padding: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: #E6EDF3;
+  }
+
+  .code-line { display: flex; gap: 1.5rem; }
+  .line-num { color: #3D4451; min-width: 20px; text-align: right; user-select: none; }
+  .code-kw { color: #FF7B72; }
+  .code-fn { color: #79C0FF; }
+  .code-str { color: #A5D6FF; }
+  .code-val { color: #79C0FF; }
+  .code-comment { color: #3D4451; }
+  .code-tag { color: #7EE787; }
+  .code-attr { color: #79C0FF; }
+
+  .preview-panel {
+    background: #FFFFFF;
+    padding: 1.5rem;
+    display: flex; flex-direction: column;
+  }
+
+  .preview-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .preview-content {
+    flex: 1;
+    background: #F8FAFC;
+    border-radius: 8px;
+    border: 2px solid #E2E8F0;
+    padding: 1.25rem;
+    color: #1E293B;
+  }
+
+  .preview-content h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    color: #0F172A;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-content p {
+    font-size: 0.875rem;
+    color: #64748B;
+    margin-bottom: 0.75rem;
+  }
+
+  .preview-content .pill {
+    display: inline-block;
+    background: #3B82F6;
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .validation-row {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: rgba(34,197,94,0.08);
+    border-top: 1px solid rgba(34,197,94,0.2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--green);
+  }
+
+  /* ─── DASHBOARD PREVIEW ─── */
+  #dashboard { background: var(--bg); }
+
+  .dash-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+  }
+
+  .dash-sidebar {
+    background: rgba(255,255,255,0.02);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+  }
+
+  .dash-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1rem;
+  }
+
+  .dash-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .dash-email {
+    color: var(--gray);
+    font-size: 0.78rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .dash-nav-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.65rem 0.875rem;
+    border-radius: 8px;
+    color: var(--gray);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 0.25rem;
+  }
+
+  .dash-nav-item:hover, .dash-nav-item.active {
+    background: rgba(59,130,246,0.1);
+    color: var(--white);
+  }
+
+  .dash-nav-item.active { color: var(--blue); }
+
+  .dash-main {
+    padding: 2rem;
+  }
+
+  .welcome-msg {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(168,85,247,0.05));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--gray);
+    line-height: 1.9;
+  }
+
+  .welcome-msg .hl { color: var(--blue); }
+  .welcome-msg .hl-green { color: var(--green); }
+  .welcome-msg .hl-str { color: #A5D6FF; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .stat-card-label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .stat-card-value.blue { color: var(--blue); }
+  .stat-card-value.green { color: var(--green); }
+  .stat-card-value.yellow { color: var(--yellow); }
+
+  .current-course {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .cc-label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-bottom: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .cc-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .cc-bar {
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+  }
+
+  .cc-fill {
+    height: 100%;
+    width: 35%;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 3px;
+  }
+
+  .cc-pct {
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+
+  .dash-nav-item { user-select: none; }
+
+  .panel-heading { margin-bottom: 1.5rem; }
+  .panel-heading-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  /* Mis cursos */
+  .my-course-row {
+    display: flex; align-items: center; gap: 1.1rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .mc-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .mc-info { flex: 1; min-width: 0; }
+
+  .mc-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .mc-bar {
+    height: 5px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+
+  .mc-fill { height: 100%; border-radius: 3px; }
+
+  .mc-pct { font-size: 0.75rem; color: var(--gray); }
+
+  .mc-btn {
+    width: auto;
+    flex-shrink: 0;
+    padding: 0.55rem 1.1rem;
+  }
+
+  /* Certificados */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .cert-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .cert-card.locked { opacity: 0.5; }
+
+  .cert-badge { font-size: 1.8rem; margin-bottom: 0.75rem; }
+
+  .cert-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .cert-date {
+    font-size: 0.78rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+  }
+
+  .cert-card .card-btn {
+    width: auto;
+    display: inline-flex;
+    padding: 0.5rem 1rem;
+  }
+
+  /* Configuración */
+  .config-form {
+    display: flex; flex-direction: column;
+    gap: 1.25rem;
+    max-width: 420px;
+  }
+
+  .config-row { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .config-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+
+  .config-input {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 0.875rem;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+  }
+
+  .config-input:focus {
+    outline: none;
+    border-color: var(--blue);
+  }
+
+  .config-toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.25rem;
+  }
+
+  .config-toggle-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+  }
+
+  .config-toggle-desc {
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+
+  .config-switch {
+    position: relative;
+    display: inline-block;
+    width: 42px; height: 24px;
+    flex-shrink: 0;
+  }
+
+  .config-switch input { opacity: 0; width: 0; height: 0; }
+
+  .config-slider {
+    position: absolute; cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    transition: 0.2s;
+  }
+
+  .config-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; bottom: 2px;
+    background: var(--gray);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  .config-switch input:checked + .config-slider { background: rgba(59,130,246,0.3); border-color: var(--blue); }
+  .config-switch input:checked + .config-slider::before { transform: translateX(18px); background: var(--blue); }
+
+  @media (max-width: 600px) {
+    .my-course-row { flex-wrap: wrap; }
+    .cert-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ─── FEATURES ─── */
+  #features { background: var(--bg); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .feature-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    transition: all 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(59,130,246,0.3);
+    transform: translateY(-3px);
+  }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .icon-blue { background: rgba(59,130,246,0.12); }
+  .icon-green { background: rgba(34,197,94,0.12); }
+  .icon-purple { background: rgba(168,85,247,0.12); }
+  .icon-orange { background: rgba(249,115,22,0.12); }
+  .icon-yellow { background: rgba(234,179,8,0.12); }
+  .icon-cyan { background: rgba(6,182,212,0.12); }
+
+  .feature-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-desc {
+    color: var(--gray);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  /* ─── ACERCA DE ─── */
+  #acerca { background: var(--bg2); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .about-text p {
+    color: var(--gray);
+    font-size: 1rem;
+    line-height: 1.75;
+    margin-bottom: 1.1rem;
+    max-width: 480px;
+  }
+
+  .about-code {
+    background: #0D1117;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: #E6EDF3;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+  }
+
+  .about-values {
+    max-width: 1100px;
+    margin: 3.5rem auto 0;
+  }
+
+  /* ─── FAQ ─── */
+  #faq { background: var(--bg); }
+
+  .faq-wrap { max-width: 720px; margin: 0 auto; }
+
+  .faq-head { text-align: center; margin-bottom: 3rem; }
+  .faq-head .section-label { justify-content: center; }
+  .faq-head .section-title { margin: 0 auto; }
+
+  .faq-list {
+    display: flex; flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .faq-item.open { border-color: rgba(59,130,246,0.35); }
+
+  .faq-question {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .faq-icon {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--blue);
+    font-size: 1.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .faq-answer-inner {
+    padding: 0 1.4rem 1.25rem;
+    color: var(--gray);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  /* ─── CTA ─── */
+  #cta {
+    background: var(--bg);
+    text-align: center;
+    padding: 8rem 2rem;
+  }
+
+  .cta-box {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--bg2);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 24px;
+    padding: 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+  }
+
+  .cta-sub {
+    color: var(--gray);
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .cta-actions {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 2rem; flex-wrap: wrap;
+  }
+
+  .footer-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--blue); }
+
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  .footer-social {
+    display: flex; gap: 1rem;
+  }
+
+  .social-btn {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 1rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .social-btn:hover {
+    background: rgba(59,130,246,0.12);
+    border-color: rgba(59,130,246,0.3);
+    color: var(--blue);
+  }
+
+  .max-container { max-width: 1200px; margin: 0 auto; }
+
+  @media (max-width: 900px) {
+    .courses-grid { grid-template-columns: 1fr 1fr; }
+    .course-card.fullstack { grid-column: span 2; }
+    .editor-body { grid-template-columns: 1fr; }
+    .editor-panel:nth-child(1) { display: none; }
+    .dash-container { grid-template-columns: 1fr; }
+    .dash-sidebar { display: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .about-text p { max-width: none; }
+    nav .nav-links { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .courses-grid { grid-template-columns: 1fr; }
+    .course-card.fullstack { grid-column: span 1; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span>&lt;</span>Kodexa<span>/&gt;</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#cursos" data-i18n="nav.cursos">Cursos</a></li>
+    <li><a href="#editor" data-i18n="nav.editor">Editor</a></li>
+    <li><a href="#dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+    <li><a href="#acerca" data-i18n="nav.acerca">Acerca de</a></li>
+    <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+  </ul>
+  <div class="nav-cta" id="navCtaContainer">
+    <a href="login.html" class="btn btn-ghost" data-i18n="nav.login">Iniciar sesión</a>
+    <a href="login.html?mode=register" class="btn btn-primary" data-i18n="nav.register">Registrarse</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      <span data-i18n="index.hero.badge">Plataforma activa · Más de 40 lecciones disponibles</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span data-i18n="index.hero.title1">Aprende a programar.</span><br>
+      <span data-i18n="index.hero.title2">Construye algo</span> <span class="accent" id="typed-word">real</span><span class="cursor"></span>
+    </h1>
+
+    <p class="hero-sub" data-i18n="index.hero.sub">
+      Domina HTML5, CSS3 y JavaScript con ejercicios interactivos, proyectos reales y un editor integrado. Obtén tu certificado y empieza tu portafolio hoy.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#cursos" class="btn btn-primary btn-lg" data-i18n="index.hero.exploreCursos">🚀 Explorar cursos</a>
+      <a href="#editor" class="btn btn-ghost btn-lg" data-i18n="index.hero.verEditor">Ver el editor →</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">4</div>
+        <div class="stat-label" data-i18n="index.hero.stat1">Rutas de aprendizaje</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">40+</div>
+        <div class="stat-label" data-i18n="index.hero.stat2">Niveles interactivos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label" data-i18n="index.hero.stat3">Gratis para empezar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURSOS -->
+<section id="cursos">
+  <div class="max-container">
+    <div class="section-head">
+      <div class="section-label" data-i18n="index.cursos.label">Modalidades</div>
+      <h2 class="section-title"><span data-i18n="index.cursos.title1">Elige tu camino</span><br><span data-i18n="index.cursos.title2">de aprendizaje</span></h2>
+      <p class="section-sub" data-i18n="index.cursos.sub">Ruta completa Full Stack o cursos individuales. Tú decides cómo y a qué ritmo avanzar.</p>
+    </div>
+
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>
+</section>
+
+<!-- EDITOR PREVIEW -->
+<section id="editor">
+  <div class="max-container">
+    <div class="section-head">
+      <div class="section-label" data-i18n="index.editor.label">Herramienta</div>
+      <h2 class="section-title"><span data-i18n="index.editor.title1">Editor interactivo</span><br><span data-i18n="index.editor.title2">integrado</span></h2>
+      <p class="section-sub" data-i18n="index.editor.sub">Escribe código, ve el resultado en tiempo real y recibe validación automática en cada ejercicio.</p>
+    </div>
+
+    <div class="editor-container">
+      <div class="editor-toolbar">
+        <div class="toolbar-dots">
+          <div class="dot-btn dot-red"></div>
+          <div class="dot-btn dot-yellow"></div>
+          <div class="dot-btn dot-green"></div>
+        </div>
+        <div class="toolbar-tabs">
+          <div class="tab active">index.html</div>
+          <div class="tab">styles.css</div>
+          <div class="tab" data-i18n="index.editor.tabPreview">Vista previa</div>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <!-- PANEL IZQUIERDO: Lección -->
+        <div class="editor-panel">
+          <div class="panel-label">Lección 3 — Semántica HTML</div>
+
+          <div class="lesson-step done">
+            <div class="step-num">✓</div>
+            <div class="step-text">Estructura básica del documento HTML</div>
+          </div>
+          <div class="lesson-step done">
+            <div class="step-num">✓</div>
+            <div class="step-text">Etiquetas de encabezado h1-h6</div>
+          </div>
+          <div class="lesson-step active">
+            <div class="step-num">3</div>
+            <div class="step-text">Añade un párrafo con la etiqueta <code style="color:var(--blue)">&lt;p&gt;</code> dentro de <code style="color:var(--blue)">&lt;main&gt;</code></div>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">4</div>
+            <div class="step-text">Enlaza hojas de estilo con &lt;link&gt;</div>
+          </div>
+          <div class="lesson-step">
+            <div class="step-num">5</div>
+            <div class="step-text">Proyecto: Página personal</div>
+          </div>
+        </div>
+
+        <!-- PANEL CENTRAL: Editor -->
+        <div class="editor-panel" style="padding:0">
+          <div class="code-area">
+<div class="code-line"><span class="line-num">1</span><span><span class="code-comment">&lt;!-- Mi primera página --&gt;</span></span></div>
+<div class="code-line"><span class="line-num">2</span><span><span class="code-tag">&lt;!DOCTYPE html&gt;</span></span></div>
+<div class="code-line"><span class="line-num">3</span><span><span class="code-tag">&lt;html</span> <span class="code-attr">lang=</span><span class="code-str">"es"</span><span class="code-tag">&gt;</span></span></div>
+<div class="code-line"><span class="line-num">4</span><span><span class="code-tag">&lt;head&gt;</span></span></div>
+<div class="code-line"><span class="line-num">5</span><span>&nbsp;&nbsp;<span class="code-tag">&lt;meta</span> <span class="code-attr">charset=</span><span class="code-str">"UTF-8"</span><span class="code-tag">&gt;</span></span></div>
+<div class="code-line"><span class="line-num">6</span><span>&nbsp;&nbsp;<span class="code-tag">&lt;title&gt;</span>Kodexa<span class="code-tag">&lt;/title&gt;</span></span></div>
+<div class="code-line"><span class="line-num">7</span><span><span class="code-tag">&lt;/head&gt;</span></span></div>
+<div class="code-line"><span class="line-num">8</span><span><span class="code-tag">&lt;body&gt;</span></span></div>
+<div class="code-line"><span class="line-num">9</span><span>&nbsp;&nbsp;<span class="code-tag">&lt;main&gt;</span></span></div>
+<div class="code-line"><span class="line-num">10</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;h1&gt;</span>Hola, mundo<span class="code-tag">&lt;/h1&gt;</span></span></div>
+<div class="code-line" style="background:rgba(59,130,246,0.07);border-left:2px solid var(--blue)"><span class="line-num">11</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-tag">&lt;p&gt;</span>Bienvenido a mi sitio<span class="code-tag">&lt;/p&gt;</span><span class="cursor" style="animation-duration:0.8s"></span></span></div>
+<div class="code-line"><span class="line-num">12</span><span>&nbsp;&nbsp;<span class="code-tag">&lt;/main&gt;</span></span></div>
+<div class="code-line"><span class="line-num">13</span><span><span class="code-tag">&lt;/body&gt;</span></span></div>
+<div class="code-line"><span class="line-num">14</span><span><span class="code-tag">&lt;/html&gt;</span></span></div>
+          </div>
+        </div>
+
+        <!-- PANEL DERECHO: Vista previa -->
+        <div class="preview-panel">
+          <div class="preview-label">Vista previa en tiempo real</div>
+          <div class="preview-content">
+            <h1>Hola, mundo</h1>
+            <p>Bienvenido a mi sitio</p>
+            <span class="pill">✓ Funciona</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="validation-row">
+        ✓ &nbsp;¡Correcto! Añadiste el párrafo dentro de &lt;main&gt;. Avanza al siguiente paso →
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="playground.html" class="btn btn-primary" style="display:inline-flex;gap:0.5rem;align-items:center;">
+        🧪 Probar el Playground libre
+      </a>
+      <p style="color:var(--gray);font-size:0.85rem;margin-top:0.75rem;">
+        Sin lecciones ni validaciones — solo HTML, CSS y JS para experimentar a tu ritmo.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="dashboard">
+  <div class="max-container">
+    <div class="section-head">
+      <div class="section-label">Panel de usuario</div>
+      <h2 class="section-title">Tu progreso,<br>siempre visible</h2>
+      <p class="section-sub">Accede a tu dashboard personalizado con estadísticas, cursos activos y certificados obtenidos.</p>
+    </div>
+
+    <div class="dash-container">
+      <div class="dash-sidebar">
+        <div class="dash-avatar">T</div>
+        <div class="dash-name">Tu Nombre</div>
+        <div class="dash-email">tu@correo.com</div>
+
+        <div class="dash-nav-item active" data-panel="resumen" onclick="showDashPanel(this)">📊 Resumen</div>
+        <div class="dash-nav-item" data-panel="cursos" onclick="showDashPanel(this)">📚 Mis cursos</div>
+        <div class="dash-nav-item" data-panel="proyectos" onclick="showDashPanel(this)">🛠️ Proyectos</div>
+        <div class="dash-nav-item" data-panel="certificados" onclick="showDashPanel(this)">🏆 Certificados</div>
+        <div class="dash-nav-item" data-panel="config" onclick="showDashPanel(this)">⚙️ Configuración</div>
+      </div>
+
+      <div class="dash-main">
+
+        <!-- PANEL: RESUMEN -->
+        <!-- Nota: todos los valores de esta sección son fijos/ficticios a
+             propósito (maqueta visual). No leen localStorage, KodexaState
+             ni Supabase, y no cambian según el usuario. -->
+        <div class="dash-panel" id="panel-resumen">
+          <div class="welcome-msg">
+<span class="code-comment">// ¡Bienvenido a Kodexa, <span class="hl">Tu Nombre</span>!</span><br>
+<span class="hl-green">const</span> <span class="hl">iniciarAventura</span> = () =&gt; {<br>
+&nbsp;&nbsp;console.<span class="hl">log</span>(<span class="hl-str">"Preparado para el Nivel 12"</span>);<br>
+};<br><br>
+<span class="hl">iniciarAventura</span>();
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-card-label">Nivel actual</div>
+              <div class="stat-card-value blue">12</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Completado</div>
+              <div class="stat-card-value green">38%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Tiempo total</div>
+              <div class="stat-card-value yellow">42h</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Proyectos</div>
+              <div class="stat-card-value" style="color:var(--purple)">3</div>
+            </div>
+          </div>
+
+          <div class="current-course">
+            <div class="cc-label">Curso actual</div>
+            <div class="cc-title"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#E34F26'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#fff'>&lt;/&gt;</text></svg> Curso HTML — Nivel 12: Formularios y validación</div>
+            <div class="cc-bar"><div class="cc-fill" style="width:38%"></div></div>
+            <div class="cc-pct">12 de 32 niveles completados · 38%</div>
+          </div>
+        </div>
+
+        <!-- PANEL: MIS CURSOS -->
+        <div class="dash-panel" id="panel-cursos" style="display:none">
+          <div class="panel-heading">
+            <div class="cc-label">Mis cursos</div>
+            <div class="panel-heading-title">Continúa donde lo dejaste</div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(59,130,246,0.12)">🚀</div>
+            <div class="mc-info">
+              <div class="mc-title">Full Stack Prep</div>
+              <div class="mc-bar"><div class="mc-fill" style="width:38%;background:var(--blue)"></div></div>
+              <div class="mc-pct">12 de 32 niveles · 38%</div>
+            </div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(249,115,22,0.12)"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#E34F26'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#fff'>&lt;/&gt;</text></svg></div>
+            <div class="mc-info">
+              <div class="mc-title">HTML5</div>
+              <div class="mc-bar"><div class="mc-fill" style="width:80%;background:var(--orange)"></div></div>
+              <div class="mc-pct">8 de 10 niveles · 80%</div>
+            </div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(6,182,212,0.12)"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#1572B6'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='13' fill='#fff'>&#123;&#125;</text></svg></div>
+            <div class="mc-info">
+              <div class="mc-title">CSS3</div>
+              <div class="mc-bar"><div class="mc-fill" style="width:40%;background:#22D3EE"></div></div>
+              <div class="mc-pct">4 de 10 niveles · 40%</div>
+            </div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(234,179,8,0.12)"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#F0DB4F'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#1a1a1a'>JS</text></svg></div>
+            <div class="mc-info">
+              <div class="mc-title">JavaScript</div>
+              <div class="mc-bar"><div class="mc-fill" style="width:0%;background:var(--yellow)"></div></div>
+              <div class="mc-pct">0 de 10 niveles · Bloqueado 🔒</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL: PROYECTOS -->
+        <div class="dash-panel" id="panel-proyectos" style="display:none">
+          <div class="panel-heading">
+            <div class="cc-label">Proyectos</div>
+            <div class="panel-heading-title">3 proyectos guardados</div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(59,130,246,0.12)">🌐</div>
+            <div class="mc-info">
+              <div class="mc-title">Mi primera página web</div>
+              <div class="mc-pct">HTML5 · Publicado</div>
+            </div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(6,182,212,0.12)">🎨</div>
+            <div class="mc-info">
+              <div class="mc-title">Landing page personal</div>
+              <div class="mc-pct">CSS3 · Publicado</div>
+            </div>
+          </div>
+
+          <div class="my-course-row">
+            <div class="mc-icon" style="background:rgba(234,179,8,0.12)">🧪</div>
+            <div class="mc-info">
+              <div class="mc-title">Lista de tareas interactiva</div>
+              <div class="mc-pct">JavaScript · Borrador</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL: CERTIFICADOS -->
+        <div class="dash-panel" id="panel-certificados" style="display:none">
+          <div class="panel-heading">
+            <div class="cc-label">Certificados</div>
+            <div class="panel-heading-title">1 de 4 obtenidos</div>
+          </div>
+
+          <div class="cert-grid">
+            <div class="cert-card unlocked">
+              <div class="cert-badge">🏅</div>
+              <div class="cert-title">HTML5 — Estructura Web</div>
+              <div class="cert-date">Obtenido el 12 de marzo, 2026</div>
+              <a href="#" class="card-btn" style="color:#F97316;border-color:rgba(249,115,22,0.2);background:rgba(249,115,22,0.08)">Descargar PDF</a>
+            </div>
+            <div class="cert-card locked">
+              <div class="cert-badge">🔒</div>
+              <div class="cert-title">CSS3 — Diseño e Interfaces</div>
+              <div class="cert-date">Completa el curso para desbloquear</div>
+            </div>
+            <div class="cert-card locked">
+              <div class="cert-badge">🔒</div>
+              <div class="cert-title">JavaScript — Lógica e Interacción</div>
+              <div class="cert-date">Completa el curso para desbloquear</div>
+            </div>
+            <div class="cert-card locked">
+              <div class="cert-badge">🔒</div>
+              <div class="cert-title">Full Stack Prep</div>
+              <div class="cert-date">Completa la ruta para desbloquear</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL: CONFIGURACIÓN -->
+        <div class="dash-panel" id="panel-config" style="display:none">
+          <div class="panel-heading">
+            <div class="cc-label">Configuración</div>
+            <div class="panel-heading-title">Datos de tu cuenta</div>
+          </div>
+
+          <div class="config-form">
+            <div class="config-row">
+              <label class="config-label">Nombre completo</label>
+              <input type="text" class="config-input" value="Tu Nombre">
+            </div>
+            <div class="config-row">
+              <label class="config-label">Correo electrónico</label>
+              <input type="email" class="config-input" value="tu@correo.com">
+            </div>
+            <div class="config-row">
+              <label class="config-label">Nueva contraseña</label>
+              <input type="password" class="config-input" placeholder="••••••••">
+            </div>
+
+            <div class="config-toggle-row">
+              <div>
+                <div class="config-toggle-label">Notificaciones por correo</div>
+                <div class="config-toggle-desc">Recibe un aviso cuando completes un nivel</div>
+              </div>
+              <label class="config-switch">
+                <input type="checkbox" checked>
+                <span class="config-slider"></span>
+              </label>
+            </div>
+
+            <div class="config-toggle-row">
+              <div>
+                <div class="config-toggle-label">Recordatorios semanales</div>
+                <div class="config-toggle-desc">Un correo si llevas varios días sin practicar</div>
+              </div>
+              <label class="config-switch">
+                <input type="checkbox">
+                <span class="config-slider"></span>
+              </label>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top:0.5rem;align-self:flex-start">Guardar cambios</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="max-container">
+    <div class="section-head">
+      <div class="section-label">Plataforma</div>
+      <h2 class="section-title">Todo lo que necesitas<br>para aprender</h2>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">✍️</div>
+        <div class="feature-title">Editor interactivo</div>
+        <div class="feature-desc">Escribe código directamente en el navegador con resaltado de sintaxis y ejecución instantánea.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">✅</div>
+        <div class="feature-title">Validación automática</div>
+        <div class="feature-desc">Retroalimentación inmediata en cada ejercicio. Sabe exactamente qué correcto y qué mejorar.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">🏆</div>
+        <div class="feature-title">Certificados reales</div>
+        <div class="feature-desc">Obtén certificados descargables al completar cada curso o la ruta Full Stack completa.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-orange">💼</div>
+        <div class="feature-title">Proyectos para portafolio</div>
+        <div class="feature-desc">Cada curso termina con un proyecto real que puedes mostrar a empleadores o clientes.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-yellow">📈</div>
+        <div class="feature-title">Seguimiento de progreso</div>
+        <div class="feature-desc">Dashboard personalizado con tu avance, tiempo estudiado y niveles completados.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-cyan">🔄</div>
+        <div class="feature-title">Vista previa en tiempo real</div>
+        <div class="feature-desc">Mira cómo se ve tu código mientras lo escribes. Ideal para aprender HTML y CSS.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACERCA DE -->
+<section id="acerca">
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="section-label">Quiénes somos</div>
+      <h2 class="section-title">Código escrito por<br>gente que aprendió igual que tú</h2>
+      <p>Kodexa nació de una idea simple: la mejor forma de aprender a programar es programando, no leyendo trescientas páginas de teoría antes de tocar un editor. Construimos la plataforma que nosotros hubiéramos querido tener al empezar.</p>
+      <p>Hoy somos un equipo pequeño de desarrolladores y educadores construyendo lección por lección, escuchando a quienes están del otro lado de la pantalla aprendiendo de cero.</p>
+    </div>
+    <div class="about-code">
+<div class="code-line"><span class="line-num">1</span><span><span class="code-comment">// quienes-somos.js</span></span></div>
+<div class="code-line"><span class="line-num">2</span><span><span class="code-kw">const</span> <span class="code-fn">equipo</span> = {</span></div>
+<div class="code-line"><span class="line-num">3</span><span>&nbsp;&nbsp;fundado: <span class="code-val">2021</span>,</span></div>
+<div class="code-line"><span class="line-num">4</span><span>&nbsp;&nbsp;mision: <span class="code-str">"que programar se sienta posible"</span>,</span></div>
+<div class="code-line"><span class="line-num">5</span><span>&nbsp;&nbsp;alumnos: <span class="code-str">"12,000+"</span>,</span></div>
+<div class="code-line"><span class="line-num">6</span><span>&nbsp;&nbsp;cafesConsumidos: <span class="code-kw">Infinity</span>,</span></div>
+<div class="code-line"><span class="line-num">7</span><span>};</span></div>
+    </div>
+  </div>
+
+  <div class="about-values">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">🛠️</div>
+        <div class="feature-title">Aprender haciendo</div>
+        <div class="feature-desc">Cada concepto se practica de inmediato en el editor. Nada de teoría sin código.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">🌱</div>
+        <div class="feature-title">Sin barreras de entrada</div>
+        <div class="feature-desc">No necesitas experiencia previa ni instalar nada. Empiezas en el navegador, hoy mismo.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">🤝</div>
+        <div class="feature-title">Comunidad real</div>
+        <div class="feature-desc">Alumnos y mentores compartiendo dudas, proyectos y código en cada nivel.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-wrap">
+    <div class="faq-head">
+      <div class="section-label">Dudas frecuentes</div>
+      <h2 class="section-title">Preguntas frecuentes</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿De verdad es gratis empezar?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">HTML5, CSS3 y JavaScript pueden empezarse sin costo, sin tarjeta y sin límite de tiempo. La ruta Full Stack completa y los certificados verificados forman parte de los planes con suscripción.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Necesito experiencia previa para empezar?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">No. Cada ruta empieza desde cero, explicando conceptos básicos antes de avanzar a algo más complejo. Si nunca has escrito una línea de código, este es el lugar correcto para empezar.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Necesito instalar algo en mi computadora?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">No. Todo el código se escribe y se ejecuta directamente en el editor integrado del navegador, con vista previa en tiempo real. Solo necesitas una conexión a internet.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Cuánto tiempo toma completar un curso?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Los cursos individuales de HTML5, CSS3 y JavaScript toman alrededor de 20 horas cada uno. La ruta Full Stack completa toma cerca de 80 horas. Puedes avanzar a tu propio ritmo y retomar donde lo dejaste.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Los certificados tienen validez para empleo?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Los certificados de Kodexa respaldan las habilidades demostradas en los proyectos finales de cada curso y pueden incluirse en tu portafolio o currículum como evidencia de tu aprendizaje práctico.</div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Puedo cancelar mi suscripción cuando quiera?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Sí, puedes cancelar en cualquier momento desde la configuración de tu cuenta, sin penalizaciones ni preguntas. Conservas el acceso hasta el final del periodo ya pagado.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" data-guest-only="true">
+  <div class="cta-box">
+    <h2 class="cta-title" data-i18n="index.cta.title">¿Listo para empezar a programar?</h2>
+    <p class="cta-sub" data-i18n="index.cta.sub">Únete a Kodexa hoy. Es gratis para comenzar. Tu portafolio empieza con el primer nivel.</p>
+    <div class="cta-actions">
+      <a href="login.html?mode=register" class="btn btn-primary btn-lg" data-i18n="index.cta.crearCuenta">Crear cuenta gratis</a>
+      <a href="#cursos" class="btn btn-ghost btn-lg" data-i18n="index.cta.verCursos">Ver cursos →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></div>
+    <ul class="footer-links">
+      <li><a href="#">Inicio</a></li>
+      <li><a href="#cursos">Cursos</a></li>
+      <li><a href="#acerca">Acerca de</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#">Contacto</a></li>
+    </ul>
+    <div class="footer-social">
+      <a class="social-btn" title="GitHub">GH</a>
+      <a class="social-btn" title="Instagram">IG</a>
+      <a class="social-btn" title="Correo">✉</a>
+    </div>
+  </div>
+</footer>
+
+<script src="lessons.js" onerror="window.lessonModules=null"></script>
+<script src="kodexa-content.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script>
+(async function () {
+
+  // Se resuelve primero de quién es la sesión (o modo invitado) antes de
+  // leer cualquier progreso — así las barras de avance de las rutas en esta
+  // página nunca muestran el progreso de otra cuenta u de invitado.
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  // Fase 3 del CMS: espera a que el contenido real (cursos/lecciones) intente
+  // cargarse desde la base de datos antes de leer lessonModules/COURSE_CATALOG —
+  // si la base de datos no responde, KodexaContent deja el respaldo de lessons.js.
+  if (typeof KodexaContent !== 'undefined') await KodexaContent.ready();
+
+  // Si hay sesión iniciada, ya no tiene sentido invitarlo a "crear cuenta
+  // gratis" ni a "ver cursos" desde cero — oculta esa sección final.
+  if (typeof KodexaAuth !== 'undefined' && KodexaAuth.isReady()) {
+    const currentUser = await KodexaAuth.getCurrentUser();
+    if (currentUser) {
+      document.querySelectorAll('[data-guest-only]').forEach(el => { el.style.display = 'none'; });
+    }
+  }
+
+  // Progreso del usuario — delega a KodexaState, que ya sabe en qué llave
+  // de localStorage leer según haya o no sesión iniciada. Antes esta
+  // función leía 'codeZoneProgress' a secas, ignorando quién tenía sesión.
+  function loadProgress() {
+    return KodexaState.load();
+  }
+  const progress = loadProgress();
+
+  const ROUTES = [
+    { key: "html",       param: "html", cls: "html", icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#E34F26'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#fff'>&lt;/&gt;</text></svg>", tag: "tag-orange", fill: "fill-orange",
+      btnColor: "#F97316", btnBorder: "rgba(249,115,22,0.2)",  btnBg: "rgba(249,115,22,0.08)",
+      label: "HTML5",      title: "Estructura web",
+      desc: "Domina la semántica y estructura de la web moderna. Proyecto final: Página Web Completa.", hours: "~20 horas", total: 10 },
+    { key: "css",        param: "css",  cls: "css",  icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#1572B6'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='13' fill='#fff'>&#123;&#125;</text></svg>", tag: "tag-cyan",   fill: "fill-cyan",
+      btnColor: "#22D3EE", btnBorder: "rgba(34,211,238,0.2)",  btnBg: "rgba(34,211,238,0.08)",
+      label: "CSS3",       title: "Diseño e interfaces",
+      desc: "Diseña interfaces atractivas y profesionales. Proyecto final: Landing Page Profesional.", hours: "~20 horas", total: 10 },
+    { key: "javascript", param: "js",   cls: "js",   icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#F0DB4F'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#1a1a1a'>JS</text></svg>", tag: "tag-yellow", fill: "fill-yellow",
+      btnColor: "#EAB308", btnBorder: "rgba(234,179,8,0.2)",   btnBg: "rgba(234,179,8,0.08)",
+      label: "JavaScript", title: "Lógica e interacción",
+      desc: "Aprende a programar dinámicamente. Proyecto final: Aplicación Interactiva.", hours: "~20 horas", total: 10 }
+  ];
+
+  function getLessons(key) {
+    if (typeof lessonModules !== 'undefined' && lessonModules[key] && lessonModules[key].lessons)
+      return lessonModules[key].lessons;
+    return null;
+  }
+
+  // Progreso del CURSO INDIVIDUAL de cada uno — cada tecnología tiene su
+  // propio track, totalmente independiente de las demás (ver kodexa-state.js).
+  // Por eso ya NO hay bloqueo entre CSS/HTML/JS aquí: cada quien puede
+  // empezar por el que quiera.
+  function pctFor(r) {
+    const lessons = getLessons(r.key);
+    if (!lessons) return { done: 0, total: r.total, pct: 0 };
+    const track = KodexaState.loadTrack('individual', r.key);
+    const done = lessons.filter(l => track.completed.includes(l.id)).length;
+    return { done, total: lessons.length, pct: Math.round((done / lessons.length) * 100) };
+  }
+
+  // Totales para la tarjeta de Ruta Full Stack — usa su PROPIO track
+  // ("fullstack:fullstack"), separado del progreso de Cursos Individuales.
+  const fsTrack   = (typeof KodexaState !== 'undefined') ? KodexaState.loadTrack('fullstack', 'fullstack') : { completed: [] };
+  const allTotal  = ROUTES.reduce((s, r) => s + (getLessons(r.key) || []).length, 0);
+  const allDone   = ROUTES.reduce((s, r) => s + (getLessons(r.key) || []).filter(l => fsTrack.completed.includes(l.id)).length, 0);
+  const fsPct     = allTotal > 0 ? Math.round((allDone / allTotal) * 100) : 0;
+  const fsHref    = `niveles.html?modo=fullstack`;
+
+  const grid = document.getElementById('coursesGrid');
+
+  // --- Tarjeta Full Stack ---
+  grid.insertAdjacentHTML('beforeend', `
+    <div class="course-card fullstack">
+      <span class="card-icon">🚀</span>
+      <span class="card-tag tag-blue">Ruta Full Stack</span>
+      <div class="card-title">El camino completo</div>
+      <div class="card-desc">Aprende todas las tecnologías siguiendo un solo camino guiado: HTML, CSS, JavaScript y más. Tu progreso aquí es independiente de tus Cursos Individuales.</div>
+      <div class="card-meta">
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          ${allTotal}+ niveles
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ~60+ horas
+        </div>
+      </div>
+      <div class="progress-label"><span>${allDone} de ${allTotal} niveles</span><strong>${fsPct}%</strong></div>
+      <div class="progress-bar"><div class="progress-fill fill-blue" style="width:${fsPct}%"></div></div>
+      <a href="${fsHref}" class="card-btn">${allDone > 0 ? 'Continuar' : 'Comenzar'} ruta Full Stack <span>→</span></a>
+    </div>
+  `);
+
+  // --- Tarjetas individuales (independientes entre sí, sin bloqueos) ---
+  ROUTES.forEach(r => {
+    const { done, total, pct } = pctFor(r);
+
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="course-card ${r.cls}">
+        <span class="card-icon">${r.icon}</span>
+        <span class="card-tag ${r.tag}">${r.label}</span>
+        <div class="card-title">${r.title}</div>
+        <div class="card-desc">${r.desc}</div>
+        <div class="card-meta">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            ${total} niveles
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${r.hours}
+          </div>
+        </div>
+        <div class="progress-label"><span>${done} de ${total} niveles</span><strong>${pct === 100 ? 'Completado ✓' : pct + '%'}</strong></div>
+        <div class="progress-bar"><div class="progress-fill ${r.fill}" style="width:${pct}%"></div></div>
+        <a href="niveles.html?modo=individual&curso=${r.param}" class="card-btn" style="color:${r.btnColor};border-color:${r.btnBorder};background:${r.btnBg}">${done > 0 ? 'Continuar' : 'Comenzar'} ${r.label} <span>→</span></a>
+      </div>
+    `);
+  });
+
+  // NOTA: la sección "Dashboard" (#dashboard) de esta página es solo una
+  // maqueta visual de marketing con datos ficticios fijos (ver el HTML de
+  // esa sección). A propósito NO se conecta con el progreso real del
+  // usuario (localStorage / KodexaState / Supabase) — nunca debe cambiar
+  // según quién esté viendo la página. El dashboard real y funcional vive
+  // en dashboard.html.
+})();
+</script>
+
+<script>
+  // Partículas de código en el hero
+  const snippets = [
+    'const', 'let', 'function()', '{}', '=>', '[]',
+    '<div>', '</div>', 'return', 'import', 'class',
+    '#root', '.flex', '@media', 'async', 'await',
+    'null', 'true', '===', 'for()', 'if()',
+  ];
+
+  const container = document.getElementById('particles');
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.textContent = snippets[Math.floor(Math.random() * snippets.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = Math.random() * 100 + 'vh';
+    p.style.animationDuration = (12 + Math.random() * 18) + 's';
+    p.style.animationDelay = -(Math.random() * 20) + 's';
+    p.style.fontSize = (0.6 + Math.random() * 0.5) + 'rem';
+    container.appendChild(p);
+  }
+
+  // Typing effect en hero
+  const words = ['real.', 'tuyo.', 'ahora.', 'posible.'];
+  let wi = 0, ci = 0, deleting = false;
+  const el = document.getElementById('typed-word');
+
+  function typeLoop() {
+    const word = words[wi];
+    if (!deleting) {
+      el.textContent = word.slice(0, ++ci);
+      if (ci === word.length) { deleting = true; setTimeout(typeLoop, 1800); return; }
+    } else {
+      el.textContent = word.slice(0, --ci);
+      if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; }
+    }
+    setTimeout(typeLoop, deleting ? 60 : 100);
+  }
+  typeLoop();
+
+  // Navegación del dashboard (Resumen / Mis cursos / Certificados / Configuración)
+  function showDashPanel(item) {
+    document.querySelectorAll('.dash-nav-item').forEach((el) => el.classList.remove('active'));
+    item.classList.add('active');
+
+    const target = item.dataset.panel;
+    document.querySelectorAll('.dash-panel').forEach((panel) => {
+      panel.style.display = (panel.id === 'panel-' + target) ? 'block' : 'none';
+    });
+  }
+
+  // Acordeón de FAQ
+  function toggleFaq(button) {
+    const item = button.closest('.faq-item');
+    const answer = item.querySelector('.faq-answer');
+    const isOpen = item.classList.contains('open');
+
+    document.querySelectorAll('.faq-item.open').forEach((openItem) => {
+      openItem.classList.remove('open');
+      openItem.querySelector('.faq-answer').style.maxHeight = null;
+    });
+
+    if (!isOpen) {
+      item.classList.add('open');
+      answer.style.maxHeight = answer.scrollHeight + 'px';
+    }
+  }
+</script>
+
+</body>
+</html>

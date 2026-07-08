@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Logros</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15); --glow: rgba(59,130,246,0.25);
+  }
+
+  body {
+    background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif;
+    line-height: 1.6; min-height: 100vh; padding-bottom: 4rem;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(15,23,42,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+
+  .max-container { max-width: 920px; margin: 0 auto; padding: 0 2rem; }
+
+  .page-head { padding: 6.5rem 0 1.6rem; text-align: center; }
+  .page-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--blue);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem,4vw,2.3rem); font-weight: 700; margin-bottom: 0.5rem; }
+  .page-sub { color: var(--gray); font-size: 0.92rem; }
+
+  /* Resumen */
+  .summary-card {
+    background: linear-gradient(135deg, rgba(234,179,8,0.12), rgba(168,85,247,0.08));
+    border: 1px solid rgba(234,179,8,0.25); border-radius: 18px;
+    padding: 1.2rem 1.6rem; margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+  }
+  .summary-count { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.8rem; color: var(--yellow); }
+  .summary-text { color: var(--gray); font-size: 0.85rem; flex: 1; min-width: 160px; }
+  .summary-bar-track { height: 8px; background: var(--bg3); border-radius: 100px; overflow: hidden; width: 100%; max-width: 220px; }
+  .summary-bar-fill { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--orange)); border-radius: 100px; }
+
+  /* Categorías */
+  .category-block { margin-bottom: 1.8rem; }
+  .category-title {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem;
+    color: var(--gray); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;
+    text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.78rem;
+  }
+
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; }
+
+  .ach-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1rem 1.15rem; display: flex; gap: 0.9rem; align-items: flex-start;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .ach-card.unlocked { border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.05); }
+  .ach-card.locked { opacity: 0.6; }
+  .ach-card:hover { transform: translateY(-2px); }
+
+  .ach-icon-box {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    background: var(--bg3); border: 1px solid var(--border);
+  }
+  .ach-card.unlocked .ach-icon-box { background: rgba(234,179,8,0.15); border-color: rgba(234,179,8,0.35); }
+  .ach-icon-box.locked-icon { filter: grayscale(1); }
+
+  .ach-body { flex: 1; min-width: 0; }
+  .ach-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.15rem; }
+  .ach-desc { color: var(--gray); font-size: 0.78rem; margin-bottom: 0.5rem; }
+  .ach-progress-track { height: 5px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+  .ach-progress-fill { height: 100%; background: var(--yellow); border-radius: 100px; }
+  .ach-progress-label { font-size: 0.7rem; color: var(--gray); margin-top: 0.3rem; font-family: 'JetBrains Mono', monospace; }
+  .ach-unlocked-tag {
+    font-size: 0.65rem; font-weight: 700; color: var(--bg); background: var(--yellow);
+    padding: 0.1rem 0.45rem; border-radius: 100px; text-transform: uppercase; display: inline-block; margin-top: 0.3rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-links">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link active" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+</nav>
+
+<div class="max-container">
+  <div class="page-head">
+    <div class="page-eyebrow" data-i18n="logros.eyebrow">Colección</div>
+    <div class="page-title" data-i18n="logros.title">🥇 Tus logros</div>
+    <div class="page-sub" data-i18n="logros.sub">Medallas que vas desbloqueando a medida que avanzas en Kodexa.</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-count" id="summaryCount">0/14</div>
+    <div class="summary-text">
+      <span data-i18n="logros.desbloqueados">Logros desbloqueados</span>
+      <div class="summary-bar-track" style="margin-top:0.4rem;"><div class="summary-bar-fill" id="summaryBarFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="categoriesWrap"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script>
+(async function () {
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  if (typeof KodexaState !== 'undefined') KodexaState.startSession();
+
+  const CATEGORY_TITLES = {
+    progreso: '📚 Progreso',
+    constancia: '🔥 Constancia',
+    nivel: '⭐ Nivel',
+    maestria: '🎓 Maestría por ruta',
+    precision: '🎯 Precisión y dedicación',
+    creacion: '🛠️ Creación',
+    general: '🏅 General'
+  };
+
+  // ─── Catálogo de logros: se intenta traer de la base de datos primero
+  // (es donde vive la fuente real desde la Fase 5 del CMS — crear un logro
+  // nuevo desde el panel aparece aquí sin tocar código). Si Supabase no
+  // responde, se usa el catálogo local de KodexaState como respaldo, igual
+  // que ya hacemos con las lecciones. ───
+  async function loadAchievementCatalog() {
+    if (typeof kodexaSupabase !== 'undefined') {
+      try {
+        const { data, error } = await kodexaSupabase.from('achievements_catalog').select('*').order('category').order('order_index');
+        if (!error && data && data.length) {
+          return data.map(a => ({
+            id: a.id, name: a.name, icon: a.icon, desc: a.description,
+            category: a.category || 'general',
+            criteriaType: a.criteria_type, criteriaTarget: a.criteria_target, criteriaCourse: a.criteria_course
+          }));
+        }
+      } catch (e) { console.warn('Kodexa: no se pudo cargar el catálogo de logros de la base de datos.', e); }
+    }
+    console.warn('Kodexa: usando el catálogo local de logros como respaldo.');
+    return KodexaState.ACHIEVEMENTS.map(a => ({
+      id: a.id, name: a.name, icon: a.icon, desc: a.desc, category: a.category || 'general',
+      criteriaType: a.criteriaType, criteriaTarget: a.criteriaTarget, criteriaCourse: a.criteriaCourse
+    }));
+  }
+
+  // Misma idea que compute_achievements() en SQL, pero para dibujar la
+  // barra de progreso de un logro TODAVÍA NO desbloqueado — usa los datos
+  // locales (p) porque es solo para mostrar un número aproximado mientras
+  // tanto, no para decidir si el logro cuenta como desbloqueado de verdad.
+  function computeProgress(ach, p) {
+    let current = 0;
+    let suffix = '';
+    switch (ach.criteriaType) {
+      case 'lessons_total':   current = KodexaState.sumCompletedAcrossTracks(p); break;
+      case 'streak_best':     current = p.stats.bestStreak || 0; break;
+      case 'level':           current = KodexaState.getLevel(KodexaState.globalXP(p)); break;
+      case 'course_complete': current = KodexaState.trackCompletedCount(p, 'individual', ach.criteriaCourse); break;
+      case 'hours_studied':   current = Math.round((p.hoursStudied || 0) * 10) / 10; suffix = 'h'; break;
+      case 'precision_run':   current = p.stats.bestNoErrorRun || 0; break;
+      case 'projects_count':  current = (p.projects || []).length; break;
+      default: current = 0;
+    }
+    return { current, target: ach.criteriaTarget || 1, suffix };
+  }
+
+  const catalog = await loadAchievementCatalog();
+
+  function render(serverAchievements) {
+    const p = KodexaState.load();
+    const unlocked = new Set(serverAchievements || p.achievements || []);
+    const total = catalog.length;
+
+    document.getElementById('summaryCount').textContent = `${unlocked.size}/${total}`;
+    document.getElementById('summaryBarFill').style.width = Math.round((unlocked.size / total) * 100) + '%';
+
+    const wrap = document.getElementById('categoriesWrap');
+    wrap.innerHTML = '';
+
+    const byCategory = {};
+    catalog.forEach(a => {
+      if (!byCategory[a.category]) byCategory[a.category] = [];
+      byCategory[a.category].push(a);
+    });
+
+    Object.keys(byCategory).forEach(catKey => {
+      const block = document.createElement('div');
+      block.className = 'category-block';
+      const grid = document.createElement('div');
+      grid.className = 'ach-grid';
+
+      byCategory[catKey].forEach(a => {
+        const isUnlocked = unlocked.has(a.id);
+        const prog = computeProgress(a, p);
+        const pct = prog.target ? Math.min(100, Math.round((prog.current / prog.target) * 100)) : 0;
+        const suffix = prog.suffix || '';
+
+        const card = document.createElement('div');
+        card.className = 'ach-card ' + (isUnlocked ? 'unlocked' : 'locked');
+        card.innerHTML = `
+          <div class="ach-icon-box${isUnlocked ? '' : ' locked-icon'}">${isUnlocked ? a.icon : '🔒'}</div>
+          <div class="ach-body">
+            <div class="ach-name">${isUnlocked ? a.name : '???'}</div>
+            <div class="ach-desc">${a.desc}</div>
+            ${isUnlocked
+              ? `<span class="ach-unlocked-tag">Desbloqueado</span>`
+              : `
+                <div class="ach-progress-track"><div class="ach-progress-fill" style="width:${pct}%"></div></div>
+                <div class="ach-progress-label">${prog.current}${suffix} / ${prog.target}${suffix}</div>
+              `}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      block.innerHTML = `<div class="category-title">${CATEGORY_TITLES[catKey] || catKey}</div>`;
+      block.appendChild(grid);
+      wrap.appendChild(block);
+    });
+  }
+
+  render();
+
+  // Con sesión iniciada, se vuelve a pintar la vitrina usando la lista de
+  // logros que calculó el SERVIDOR (kodexa-state.js ya no tiene la última
+  // palabra sobre cuáles están desbloqueados) — así, si entras desde otro
+  // dispositivo, o si alguna vez intentaste inflar tu progreso desde la
+  // consola, esta pantalla en concreto siempre muestra la verdad real.
+  // El resto del dashboard sigue mostrando el número local, para que se
+  // sienta instantáneo — solo esta vitrina, que es literalmente la
+  // credencial de "qué desbloqueaste", vale la pena hacerla autoritativa.
+  if (typeof KodexaAuth !== 'undefined' && KodexaAuth.isReady()) {
+    const user = await KodexaAuth.getCurrentUser();
+    if (user) {
+      const profile = await KodexaAuth.getCurrentProfile();
+      if (profile && Array.isArray(profile.achievements)) {
+        render(profile.achievements);
+      }
+    }
+  }
+})();
+</script>
+
+</body>
+</html>

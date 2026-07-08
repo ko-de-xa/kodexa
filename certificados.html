@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Certificados</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15);
+  }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; line-height: 1.6; min-height: 100vh; padding-bottom: 4rem; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center;
+    padding: 0 2rem; height: 64px; background: rgba(15,23,42,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link { color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+
+  .max-container { max-width: 820px; margin: 0 auto; padding: 0 2rem; }
+  .page-head { padding: 6.5rem 0 1.8rem; }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem,4vw,2.1rem); font-weight: 700; }
+  .page-sub { color: var(--gray); font-size: 0.9rem; margin-top: 0.4rem; }
+
+  .cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .cert-card {
+    background: linear-gradient(135deg, #1E293B, #243047); border: 1px solid rgba(234,179,8,0.25);
+    border-radius: 16px; padding: 1.4rem; position: relative; overflow: hidden;
+  }
+  .cert-card::before { content: '📜'; position: absolute; right: 0.8rem; top: 0.8rem; font-size: 2rem; opacity: 0.15; }
+  .cert-route { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--yellow); }
+  .cert-date { color: var(--gray); font-size: 0.78rem; margin-top: 0.3rem; }
+  .cert-actions { margin-top: 1rem; display: flex; gap: 0.5rem; }
+  .cert-btn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--white); padding: 0.4rem 0.8rem;
+    border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  .cert-btn:hover { background: #2c3a55; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray); }
+  .login-prompt { text-align: center; padding: 3rem 1rem; color: var(--gray); }
+  .login-prompt a { color: var(--blue); font-weight: 600; }
+
+  /* Certificado imprimible (modal) */
+  .cert-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 300; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+  .cert-modal-overlay.show { display: flex; }
+  .cert-print {
+    background: #0F172A; border: 3px solid #EAB308; border-radius: 4px; width: 100%; max-width: 640px;
+    padding: 3rem 2.5rem; text-align: center; position: relative; color: white;
+  }
+  .cert-print-close { position: absolute; top: 0.8rem; right: 0.8rem; background: none; border: none; color: var(--gray); font-size: 1.2rem; cursor: pointer; }
+  .cert-print .kicker { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--yellow); margin-bottom: 1rem; }
+  .cert-print h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .cert-print .student { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; margin: 1.2rem 0; color: var(--yellow); }
+  .cert-print .route-name { font-size: 1.1rem; color: var(--cyan); font-weight: 600; margin-bottom: 1.5rem; }
+  .cert-print .meta { font-size: 0.78rem; color: var(--gray); margin-top: 1.5rem; font-family: 'JetBrains Mono', monospace; }
+  .cert-print-actions { margin-top: 1.5rem; display: flex; gap: 0.6rem; justify-content: center; }
+
+  /* Verificación pública */
+  .verify-card { max-width: 480px; margin: 6.5rem auto 0; text-align: center; padding: 2rem; background: var(--bg2); border-radius: 18px; border: 1px solid var(--border); }
+  .verify-icon { font-size: 3rem; margin-bottom: 0.8rem; }
+  .verify-ok { color: var(--green); }
+  .verify-fail { color: #FB7185; }
+
+  @media print {
+    nav, .page-head, .cert-grid { display: none !important; }
+    .cert-modal-overlay { position: static; background: none; display: block !important; padding: 0; }
+    .cert-print { border: 2px solid #000; color: #000; background: white; }
+    .cert-print .kicker, .cert-print .route-name, .cert-print .meta { color: #333 !important; }
+    .cert-print .student { color: #000 !important; }
+    .cert-print-close, .cert-print-actions { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-links">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link active" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+</nav>
+
+<!-- Vista normal: mis certificados -->
+<div id="ownView" class="max-container" style="display:none;">
+  <div class="page-head">
+    <div class="page-title" data-i18n="cert.title">📜 Mis certificados</div>
+    <div class="page-sub" data-i18n="cert.sub">Se emiten automáticamente al completar el 100% de una ruta (HTML, CSS o JavaScript).</div>
+  </div>
+  <div class="cert-grid" id="certGrid"></div>
+</div>
+
+<!-- Vista: se requiere sesión -->
+<div id="loginPromptView" class="max-container" style="display:none;">
+  <div class="login-prompt">
+    <div style="font-size:2.5rem;margin-bottom:0.8rem;">🔒</div>
+    <p><a href="login.html" data-i18n="cert.loginPrompt">Inicia sesión</a> <span data-i18n="cert.loginPromptRest">para ver y generar tus certificados. Los certificados requieren una cuenta porque se verifican en la nube.</span></p>
+  </div>
+</div>
+
+<!-- Vista: verificación pública (?verify=ID) -->
+<div id="verifyView" class="verify-card" style="display:none;"></div>
+
+<!-- Modal certificado imprimible -->
+<div class="cert-modal-overlay" id="certModal">
+  <div class="cert-print" id="certPrintBox">
+    <button class="cert-print-close" id="closeCertModal">✕</button>
+    <div class="kicker" data-i18n="cert.kicker">Kodexa · Certificado de finalización</div>
+    <h1 data-i18n="cert.otorgaA">Este certificado se otorga a</h1>
+    <div class="student" id="certStudentName">—</div>
+    <div class="route-name" id="certRouteName">—</div>
+    <p style="color:#94A3B8;font-size:0.85rem;" data-i18n="cert.porCompletar">por completar exitosamente la ruta de aprendizaje en Kodexa</p>
+    <div class="meta" id="certMeta">—</div>
+    <div class="cert-print-actions">
+      <button class="cert-btn" id="printCertBtn" data-i18n="cert.imprimir">🖨️ Imprimir / Guardar PDF</button>
+      <button class="cert-btn" id="copyCertLinkBtn" data-i18n="cert.copiarEnlace">🔗 Copiar enlace de verificación</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script src="lessons.js"></script>
+<script src="kodexa-content.js"></script>
+<script>
+(async function () {
+  const ROUTE_LABELS = { html: 'HTML5', css: 'CSS3', javascript: 'JavaScript', fullstack: 'Full Stack' };
+  if (typeof COURSE_CATALOG !== 'undefined') {
+    Object.keys(COURSE_CATALOG).forEach(k => { if (!ROUTE_LABELS[k]) ROUTE_LABELS[k] = COURSE_CATALOG[k].title; });
+  }
+  function certLabel(cert) {
+    const base = ROUTE_LABELS[cert.route] || cert.route;
+    return cert.mode === 'fullstack' ? `🚀 Ruta Full Stack` : `📚 ${base} (curso individual)`;
+  }
+
+  const params = new URLSearchParams(location.search);
+  const verifyId = params.get('verify');
+
+  // La verificación pública no necesita sesión, pero igual esperamos el
+  // bootstrap (resuelve al instante en modo invitado) para no duplicar
+  // lógica de arranque entre las dos vistas.
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  // Fase 3 del CMS: espera a que el contenido real (cursos/lecciones) intente
+  // cargarse desde la base de datos antes de leer lessonModules/COURSE_CATALOG —
+  // si la base de datos no responde, KodexaContent deja el respaldo de lessons.js.
+  if (typeof KodexaContent !== 'undefined') await KodexaContent.ready();
+
+  if (verifyId) {
+    renderVerifyView(verifyId);
+  } else {
+    renderOwnView();
+  }
+
+  // ─── Verificación pública (no requiere sesión) ───
+  async function renderVerifyView(id) {
+    document.getElementById('verifyView').style.display = 'block';
+    const box = document.getElementById('verifyView');
+    box.innerHTML = '<div class="verify-icon">⏳</div><p>Verificando…</p>';
+
+    if (!KodexaAuth.isReady()) {
+      box.innerHTML = '<div class="verify-icon">⚠️</div><p>El sistema de verificación no está disponible en este momento.</p>';
+      return;
+    }
+
+    // Nota: NO se hace join con `profiles` aquí — no hay una relación de
+    // llave foránea directa entre `certificates` y `profiles` (ambas
+    // apuntan a auth.users por separado), así que Supabase no puede
+    // "embeber" profiles automáticamente y la consulta fallaba siempre,
+    // haciendo que CUALQUIER enlace de verificación mostrara "no
+    // encontrado" aunque el certificado sí existiera. No hace falta de
+    // todos modos: el nombre del estudiante ya se guarda directamente en
+    // la fila del certificado al emitirlo (student_name).
+    const { data, error } = await kodexaSupabase.from('certificates').select('*').eq('id', id).maybeSingle();
+    if (error || !data) {
+      box.innerHTML = `
+        <div class="verify-icon verify-fail">✕</div>
+        <h2>Certificado no encontrado</h2>
+        <p style="color:var(--gray);margin-top:0.5rem;">Este enlace no corresponde a ningún certificado válido de Kodexa.</p>
+      `;
+      return;
+    }
+
+    const date = new Date(data.issued_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    box.innerHTML = `
+      <div class="verify-icon verify-ok">✓</div>
+      <h2>Certificado válido</h2>
+      <p style="margin-top:0.8rem;"><strong>${data.student_name}</strong> completó<br><strong style="color:var(--cyan);">${certLabel(data)}</strong></p>
+      <p style="color:var(--gray);font-size:0.82rem;margin-top:0.8rem;">Emitido el ${date} por Kodexa</p>
+    `;
+  }
+
+  // ─── Vista propia (requiere sesión) ───
+  async function renderOwnView() {
+    if (!KodexaAuth.isReady()) {
+      document.getElementById('loginPromptView').style.display = 'block';
+      return;
+    }
+    const user = await KodexaAuth.getCurrentUser();
+    if (!user) {
+      document.getElementById('loginPromptView').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('ownView').style.display = 'block';
+    await checkAndIssueCertificates(user);
+    await loadCertificates(user);
+  }
+
+  // Revisa si algún curso (individual o la Ruta Full Stack completa) llegó
+  // al 100% y aún no tiene certificado emitido para ese track específico.
+  async function checkAndIssueCertificates(user) {
+    if (typeof lessonModules === 'undefined' || typeof COURSE_CATALOG === 'undefined') return;
+    const profile = await KodexaAuth.getCurrentProfile();
+    const studentName = (profile && (profile.full_name || profile.display_name || profile.username)) || 'Estudiante Kodexa';
+
+    const { data: existing } = await kodexaSupabase.from('certificates').select('route, mode').eq('user_id', user.id);
+    const issued = new Set((existing || []).map(c => `${c.mode}:${c.route}`));
+
+    // Cursos individuales: uno por cada curso disponible, 100% independiente entre sí
+    for (const courseKey of Object.keys(COURSE_CATALOG)) {
+      if (!courseIsAvailable(courseKey)) continue;
+      if (issued.has(`individual:${courseKey}`)) continue;
+      const track = KodexaState.loadTrack('individual', courseKey);
+      const total = lessonModules[courseKey].lessons.length;
+      const done = lessonModules[courseKey].lessons.filter(l => track.completed.includes(l.id)).length;
+      if (total > 0 && done >= total) {
+        await kodexaSupabase.from('certificates').insert({
+          user_id: user.id, route: courseKey, mode: 'individual', student_name: studentName
+        });
+      }
+    }
+
+    // Ruta Full Stack: un solo certificado, exige terminar TODOS los pasos
+    // disponibles del camino (los que todavía dicen "Próximamente" no cuentan).
+    if (!issued.has('fullstack:fullstack') && typeof FULLSTACK_PATH !== 'undefined') {
+      const fsTrack = KodexaState.loadTrack('fullstack', 'fullstack');
+      const availableSteps = FULLSTACK_PATH.steps.filter(s => courseIsAvailable(s));
+      const allStepsDone = availableSteps.length > 0 && availableSteps.every(step =>
+        lessonModules[step].lessons.every(l => fsTrack.completed.includes(l.id))
+      );
+      if (allStepsDone) {
+        await kodexaSupabase.from('certificates').insert({
+          user_id: user.id, route: 'fullstack', mode: 'fullstack', student_name: studentName
+        });
+      }
+    }
+  }
+
+  async function loadCertificates(user) {
+    const grid = document.getElementById('certGrid');
+    const { data, error } = await kodexaSupabase.from('certificates').select('*').eq('user_id', user.id).order('issued_at', { ascending: false });
+
+    if (error || !data || !data.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aún no tienes certificados. Completa el 100% de un curso individual o de la Ruta Full Stack para ganar el tuyo. 🎓</div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    data.forEach(cert => {
+      const card = document.createElement('div');
+      card.className = 'cert-card';
+      const date = new Date(cert.issued_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+      card.innerHTML = `
+        <div class="cert-route">${certLabel(cert)}</div>
+        <div class="cert-date">Emitido el ${date}</div>
+        <div class="cert-actions">
+          <button class="cert-btn" data-id="${cert.id}">🎓 Ver certificado</button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => openCertModal(cert));
+      grid.appendChild(card);
+    });
+  }
+
+  function openCertModal(cert) {
+    document.getElementById('certStudentName').textContent = cert.student_name;
+    document.getElementById('certRouteName').textContent = certLabel(cert);
+    const date = new Date(cert.issued_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('certMeta').textContent = `Emitido el ${date} · ID de verificación: ${cert.id}`;
+    document.getElementById('certModal').classList.add('show');
+
+    document.getElementById('copyCertLinkBtn').onclick = () => {
+      const url = `${location.origin}${location.pathname}?verify=${cert.id}`;
+      navigator.clipboard?.writeText(url).then(() => {
+        const btn = document.getElementById('copyCertLinkBtn');
+        const original = btn.textContent;
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => btn.textContent = original, 1500);
+      });
+    };
+  }
+
+  document.getElementById('closeCertModal').addEventListener('click', () => document.getElementById('certModal').classList.remove('show'));
+  document.getElementById('printCertBtn').addEventListener('click', () => window.print());
+})();
+</script>
+
+</body>
+</html>

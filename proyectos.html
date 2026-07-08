@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Proyectos</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --blue-dim: #1D4ED8; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15); --glow: rgba(59,130,246,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; line-height: 1.6; min-height: 100vh; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(15,23,42,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+
+  .max-container { max-width: 1020px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ─── VISTA GALERÍA ─── */
+  #galleryView { padding: 6.5rem 0 4rem; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem,4vw,2.1rem); font-weight: 700; }
+  .page-sub { color: var(--gray); font-size: 0.88rem; margin-top: 0.3rem; }
+  .new-project-btn {
+    background: var(--blue); color: white; border: none; padding: 0.7rem 1.3rem; border-radius: 10px;
+    font-weight: 600; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .new-project-btn:hover { background: var(--blue-dim); }
+
+  .filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+  .filter-tab {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--gray);
+    padding: 0.4rem 0.9rem; border-radius: 100px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .filter-tab.active { background: rgba(59,130,246,0.15); border-color: var(--blue); color: var(--white); }
+
+  .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .project-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .project-card:hover { transform: translateY(-3px); border-color: var(--blue); }
+  .project-thumb {
+    height: 110px; background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; position: relative;
+  }
+  .project-thumb iframe { width: 100%; height: 100%; border: none; pointer-events: none; background: white; }
+  .project-type-badge {
+    position: absolute; top: 0.5rem; left: 0.5rem; font-size: 0.65rem; font-weight: 700;
+    padding: 0.15rem 0.5rem; border-radius: 100px; text-transform: uppercase; z-index: 2;
+  }
+  .project-type-badge.mini { background: rgba(34,211,238,0.18); color: var(--cyan); }
+  .project-type-badge.final { background: rgba(168,85,247,0.18); color: var(--purple); }
+  .project-pub-badge {
+    position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.7rem; z-index: 2;
+    background: rgba(34,197,94,0.18); color: var(--green); padding: 0.15rem 0.45rem; border-radius: 100px;
+  }
+  .project-info { padding: 0.85rem 1rem; }
+  .project-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .project-date { color: var(--gray); font-size: 0.75rem; }
+  .project-share-btn {
+    margin-top: 0.6rem; background: var(--bg3); border: 1px solid var(--border); color: var(--blue);
+    padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; width: 100%;
+  }
+  .project-share-btn:hover { background: rgba(59,130,246,0.1); }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray); }
+  .empty-state .emoji { font-size: 2.5rem; margin-bottom: 0.7rem; }
+
+  .new-card {
+    border: 2px dashed var(--border); background: transparent; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 165px; color: var(--gray); gap: 0.4rem;
+  }
+  .new-card:hover { border-color: var(--blue); color: var(--white); }
+  .new-card .plus { font-size: 1.8rem; }
+
+  /* ─── VISTA EDITOR ─── */
+  #editorView { display: none; flex-direction: column; height: 100vh; padding-top: 64px; }
+  .editor-toolbar {
+    display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 1.2rem;
+    background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .back-link { color: var(--gray); text-decoration: none; font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; }
+  .back-link:hover { color: var(--white); }
+  #titleInput {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--white);
+    padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; min-width: 200px;
+  }
+  .type-toggle { display: flex; background: var(--bg3); border-radius: 8px; padding: 0.2rem; gap: 0.2rem; }
+  .type-opt { padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--gray); }
+  .type-opt.active { background: var(--blue); color: white; }
+  .toolbar-spacer { flex: 1; }
+  .tbtn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--white);
+    padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 0.35rem;
+  }
+  .tbtn:hover { background: #2c3a55; }
+  .tbtn.primary { background: var(--blue); border-color: var(--blue); }
+  .tbtn.primary:hover { background: var(--blue-dim); }
+  .tbtn.danger { color: #FB7185; }
+  .tbtn.publish.is-published { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.4); color: var(--green); }
+  .tbtn.feature.is-featured { background: rgba(250,204,21,0.18); border-color: rgba(250,204,21,0.4); color: #FACC15; }
+  .save-indicator { font-size: 0.75rem; color: var(--gray); font-family: 'JetBrains Mono', monospace; }
+
+  .editor-split { flex: 1; display: flex; overflow: hidden; }
+  .editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; border-right: 1px solid var(--border); }
+  .preview-pane { flex: 1; background: white; }
+  #projCodeInput { display: none; }
+  #previewFrame { width: 100%; height: 100%; border: none; }
+
+  .cm-s-vscode-dark.CodeMirror { background: #1E1E1E; color: #D4D4D4; height: 100%; }
+  .cm-s-vscode-dark .CodeMirror-gutters { background: #1E1E1E; border-right: 1px solid #2D2D2D; }
+  .cm-s-vscode-dark .CodeMirror-linenumber { color: #858585; }
+  .cm-s-vscode-dark .CodeMirror-cursor { border-left: 1.5px solid #AEAFAD; }
+  .cm-s-vscode-dark .CodeMirror-selected { background: #264F78; }
+  .cm-s-vscode-dark .CodeMirror-activeline-background { background: rgba(255,255,255,0.04); }
+  .cm-s-vscode-dark .CodeMirror-matchingbracket { color: #D4D4D4 !important; background: rgba(255,255,255,0.12); outline: 1px solid #888; }
+  .cm-s-vscode-dark .cm-keyword { color: #569CD6; } .cm-s-vscode-dark .cm-atom { color: #569CD6; }
+  .cm-s-vscode-dark .cm-builtin { color: #4EC9B0; } .cm-s-vscode-dark .cm-def { color: #DCDCAA; }
+  .cm-s-vscode-dark .cm-variable { color: #9CDCFE; } .cm-s-vscode-dark .cm-variable-2 { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-variable-3 { color: #4EC9B0; } .cm-s-vscode-dark .cm-property { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-string { color: #CE9178; } .cm-s-vscode-dark .cm-string-2 { color: #CE9178; }
+  .cm-s-vscode-dark .cm-comment { color: #6A9955; font-style: italic; } .cm-s-vscode-dark .cm-number { color: #B5CEA8; }
+  .cm-s-vscode-dark .cm-tag { color: #569CD6; } .cm-s-vscode-dark .cm-attribute { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-qualifier { color: #D7BA7D; } .cm-s-vscode-dark .cm-meta { color: #D7BA7D; }
+  .cm-s-vscode-dark .cm-error { color: #F44747; }
+  .CodeMirror-hints { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; background: #252526; border: 1px solid #454545; border-radius: 4px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.6); padding: 0.2rem; z-index: 250; }
+  .CodeMirror-hint { color: #D4D4D4; padding: 0.35rem 0.6rem; border-radius: 3px; }
+  li.CodeMirror-hint-active { background: #04395E; color: #FFFFFF; }
+  .CodeMirror-lint-tooltip { font-family: 'Inter', sans-serif; font-size: 0.78rem; background: #252526; border: 1px solid #454545; border-radius: 6px; padding: 0.4rem 0.6rem; color: #D4D4D4; max-width: 320px; z-index: 260; }
+  .CodeMirror-lint-mark-error { background-image: none; border-bottom: 1.5px dotted #F44747; }
+  .CodeMirror-lint-mark-warning { background-image: none; border-bottom: 1.5px dotted #CCA700; }
+  .cm-minimap-wrap { position: absolute; top: 0; right: 0; bottom: 0; width: 60px; overflow: hidden; background: #1E1E1E; border-left: 1px solid #2D2D2D; cursor: pointer; z-index: 5; }
+  .cm-minimap-content { position: absolute; top: 0; left: 0; right: 0; transform-origin: top left; font-family: 'JetBrains Mono', monospace; white-space: pre; pointer-events: none; }
+  .cm-minimap-viewport { position: absolute; left: 0; right: 0; background: rgba(255,255,255,0.07); border-top: 1px solid rgba(255,255,255,0.15); border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .CodeMirror.cm-has-minimap { padding-right: 60px; }
+
+  @media (max-width: 880px) {
+    .editor-split { flex-direction: column; }
+    .editor-pane { border-right: none; border-bottom: 1px solid var(--border); height: 50%; }
+    .cm-minimap-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-links">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link active" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+</nav>
+
+<!-- ─── VISTA GALERÍA / PORTAFOLIO ─── -->
+<div id="galleryView" class="max-container">
+  <div class="page-head">
+    <div>
+      <div class="page-title" data-i18n="proj.title">🛠️ Mis proyectos</div>
+      <div class="page-sub"><span data-i18n="proj.subPart1">Tus mini proyectos, tu proyecto final y tu portafolio publicado. ¿Terminaste un curso al 100%? Tu</span> <a href="niveles.html?modo=individual&curso=html" style="color:var(--purple);" data-i18n="proj.subLink">proyecto final guiado</a> <span data-i18n="proj.subPart2">te espera ahí.</span></div>
+    </div>
+    <button class="new-project-btn" id="newProjectBtn" data-i18n="proj.nuevo">+ Nuevo proyecto</button>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="filter-tab active" data-filter="all" data-i18n="proj.filterTodos">Todos</div>
+    <div class="filter-tab" data-filter="mini" data-i18n="proj.filterMini">Mini proyectos</div>
+    <div class="filter-tab" data-filter="final" data-i18n="proj.filterFinal">Proyecto final</div>
+    <div class="filter-tab" data-filter="published" data-i18n="proj.filterPublicados">Publicados (portafolio)</div>
+  </div>
+
+  <div class="project-grid" id="projectGrid"></div>
+</div>
+
+<!-- ─── VISTA EDITOR ─── -->
+<div id="editorView">
+  <div class="editor-toolbar">
+    <a href="#" class="back-link" id="backToGalleryBtn" data-i18n="proj.volver">← Proyectos</a>
+    <input type="text" id="titleInput" placeholder="Nombre del proyecto" maxlength="60" data-i18n-attr="placeholder" data-i18n="proj.placeholderTitulo">
+    <div class="type-toggle">
+      <div class="type-opt active" data-type="mini" data-i18n="proj.miniProyecto">Mini proyecto</div>
+      <div class="type-opt" data-type="final" data-i18n="proj.proyectoFinal">Proyecto final</div>
+    </div>
+    <div class="toolbar-spacer"></div>
+    <span class="save-indicator" id="saveIndicator"></span>
+    <button class="tbtn" id="formatProjBtn" data-i18n="proj.formatear">🪄 Formatear</button>
+    <button class="tbtn publish" id="publishBtn" data-i18n="proj.publicar">🌐 Publicar</button>
+    <button class="tbtn feature" id="featureBtn" style="display:none;">⭐ Destacar</button>
+    <button class="tbtn danger" id="deleteProjBtn" data-i18n="proj.eliminar">🗑️ Eliminar</button>
+    <button class="tbtn primary" id="saveProjBtn" data-i18n="proj.guardar">💾 Guardar</button>
+  </div>
+  <div class="editor-split">
+    <div class="editor-pane">
+      <textarea id="projCodeInput" spellcheck="false"></textarea>
+    </div>
+    <div class="preview-pane">
+      <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/xml-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/csslint/1.0.5/csslint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/javascript-lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/css-lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-html.min.js"></script>
+<script src="editor-utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script>
+(async function () {
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  if (typeof KodexaState !== 'undefined') KodexaState.startSession();
+
+  const STARTER_CODE = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi proyecto</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: #0F172A;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>¡Hola, Kodexa! 👋</h1>
+  <script>
+    console.log("Empieza a construir tu proyecto aquí");
+  <\/script>
+</body>
+</html>`;
+
+  const galleryView = document.getElementById('galleryView');
+  const editorView = document.getElementById('editorView');
+  const projectGrid = document.getElementById('projectGrid');
+
+  let currentProject = null; // null = proyecto nuevo sin guardar
+  let currentType = 'mini';
+  let cmEditor = null;
+
+  // ─── GALERÍA ───
+  let activeFilter = 'all';
+
+  function renderGallery() {
+    const p = KodexaState.load();
+    let projects = [...p.projects].sort((a, b) => b.updatedAt - a.updatedAt);
+
+    if (activeFilter === 'mini') projects = projects.filter(pr => pr.type === 'mini');
+    else if (activeFilter === 'final') projects = projects.filter(pr => pr.type === 'final');
+    else if (activeFilter === 'published') projects = projects.filter(pr => pr.published);
+
+    projectGrid.innerHTML = '';
+
+    const newCard = document.createElement('div');
+    newCard.className = 'project-card new-card';
+    newCard.innerHTML = `<div class="plus">+</div><div>Nuevo proyecto</div>`;
+    newCard.addEventListener('click', () => openEditor(null));
+    projectGrid.appendChild(newCard);
+
+    if (projects.length === 0 && activeFilter !== 'all') {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.style.gridColumn = '1 / -1';
+      empty.innerHTML = `<div class="emoji">🗂️</div>Nada por aquí todavía.`;
+      projectGrid.appendChild(empty);
+    }
+
+    projects.forEach(pr => {
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      card.innerHTML = `
+        <div class="project-thumb">
+          <span class="project-type-badge ${pr.type}">${pr.type === 'final' ? (pr.finalProjectCourse ? '🏗️ Proyecto final guiado' : 'Proyecto final') : 'Mini proyecto'}</span>
+          ${pr.published ? `<span class="project-pub-badge">🌐 Publicado</span>` : ''}
+          <iframe sandbox="allow-scripts" loading="lazy"></iframe>
+        </div>
+        <div class="project-info">
+          <div class="project-title">${escapeHtml(pr.title || 'Sin título')}</div>
+          <div class="project-date">Editado ${formatDate(pr.updatedAt)}</div>
+          <button class="project-share-btn" data-id="${pr.id}" title="Compartir mediante enlace">🔗 Compartir</button>
+        </div>
+      `;
+      card.addEventListener('click', () => openEditor(pr.id));
+      card.querySelector('.project-share-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        shareProject(pr.id);
+      });
+      projectGrid.appendChild(card);
+      requestAnimationFrame(() => {
+        const f = card.querySelector('iframe');
+        f.srcdoc = pr.html || '';
+      });
+    });
+  }
+
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeFilter = tab.dataset.filter;
+      renderGallery();
+    });
+  });
+
+  document.getElementById('newProjectBtn').addEventListener('click', () => openEditor(null));
+
+  async function shareProject(projectId) {
+    if (typeof KodexaAuth === 'undefined' || !KodexaAuth.isReady()) {
+      alert('Necesitas iniciar sesión para poder compartir un proyecto.');
+      return;
+    }
+    const user = await KodexaAuth.getCurrentUser();
+    if (!user) {
+      alert('Necesitas iniciar sesión para poder compartir un proyecto.');
+      return;
+    }
+
+    // Asegura que el proyecto ya esté guardado en la nube antes de compartirlo
+    if (typeof KodexaSync !== 'undefined') await KodexaSync.pushNow();
+
+    const { data: existing } = await kodexaSupabase.from('projects').select('share_token').eq('id', projectId).maybeSingle();
+    let token = existing && existing.share_token;
+
+    if (!token) {
+      token = crypto.randomUUID();
+      const { error } = await kodexaSupabase.from('projects').update({ share_token: token }).eq('id', projectId);
+      if (error) { alert('No se pudo generar el enlace: ' + error.message); return; }
+    }
+
+    const link = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}ver-proyecto.html?id=${encodeURIComponent(projectId)}&t=${token}`;
+
+    try {
+      await navigator.clipboard.writeText(link);
+      alert('¡Enlace copiado! Cualquiera con este enlace puede ver tu proyecto:\n\n' + link);
+    } catch {
+      prompt('Copia este enlace para compartir tu proyecto:', link);
+    }
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function formatDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  // ─── EDITOR ───
+  function openEditor(id) {
+    const p = KodexaState.load();
+    currentProject = id ? p.projects.find(pr => pr.id === id) : null;
+    currentType = currentProject ? currentProject.type : 'mini';
+
+    document.getElementById('titleInput').value = currentProject ? currentProject.title : '';
+    document.querySelectorAll('.type-opt').forEach(o => o.classList.toggle('active', o.dataset.type === currentType));
+    document.getElementById('publishBtn').classList.toggle('is-published', !!(currentProject && currentProject.published));
+    document.getElementById('publishBtn').textContent = (currentProject && currentProject.published) ? '✓ Publicado' : '🌐 Publicar';
+    document.getElementById('deleteProjBtn').style.display = currentProject ? 'flex' : 'none';
+    refreshFeatureBtn();
+    document.getElementById('saveIndicator').textContent = '';
+
+    galleryView.style.display = 'none';
+    editorView.style.display = 'flex';
+
+    const code = currentProject ? currentProject.html : STARTER_CODE;
+
+    if (!cmEditor) {
+      const textarea = document.getElementById('projCodeInput');
+      cmEditor = CodeMirror.fromTextArea(textarea, {
+        mode: 'htmlmixed', theme: 'vscode-dark', lineNumbers: true, matchBrackets: true,
+        autoCloseTags: true, indentUnit: 2, tabSize: 2, indentWithTabs: false,
+        styleActiveLine: true, gutters: ['CodeMirror-linenumbers', 'CodeMirror-lint-markers'], lint: true,
+        extraKeys: buildEditorKeymap(null, () => formatCodeMirror(cmEditor))
+      });
+      cmEditor.setOption('extraKeys', buildEditorKeymap(cmEditor, () => formatCodeMirror(cmEditor)));
+      cmEditor.getWrapperElement().style.height = '100%';
+      attachMinimap(cmEditor);
+
+      cmEditor.on('inputRead', function (cm, change) {
+        if (cm.state.completionActive) return;
+        if (change.origin !== '+input') return;
+        const text = change.text ? change.text.join('') : '';
+        if (!/^[a-zA-Z<.#-]$/.test(text)) return;
+        CodeMirror.commands.autocomplete(cm, null, { completeSingle: false });
+      });
+
+      let debounceTimer;
+      cmEditor.on('change', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(updatePreview, 350);
+      });
+
+      document.addEventListener('kodexa-save-shortcut', () => doSave());
+    }
+
+    cmEditor.setValue(code || '');
+    cmEditor.clearHistory();
+    setTimeout(() => cmEditor.refresh(), 50);
+    updatePreview();
+  }
+
+  function updatePreview() {
+    document.getElementById('previewFrame').srcdoc = cmEditor.getValue();
+  }
+
+  function closeEditor() {
+    editorView.style.display = 'none';
+    galleryView.style.display = 'block';
+    renderGallery();
+  }
+
+  document.getElementById('backToGalleryBtn').addEventListener('click', (e) => { e.preventDefault(); closeEditor(); });
+
+  document.querySelectorAll('.type-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      currentType = opt.dataset.type;
+      document.querySelectorAll('.type-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+    });
+  });
+
+  // "Destacar" vive directo en la nube (no en el estado local ni en el ciclo
+  // de sincronización normal) porque solo tiene sentido para un proyecto ya
+  // PUBLICADO — es, básicamente, una portada dentro del portafolio público.
+  async function refreshFeatureBtn() {
+    const btn = document.getElementById('featureBtn');
+    if (!currentProject || !currentProject.published || typeof KodexaAuth === 'undefined' || !KodexaAuth.isReady()) {
+      btn.style.display = 'none';
+      return;
+    }
+    const user = await KodexaAuth.getCurrentUser();
+    if (!user) { btn.style.display = 'none'; return; }
+
+    btn.style.display = 'flex';
+    const { data } = await kodexaSupabase.from('projects').select('featured').eq('id', currentProject.id).maybeSingle();
+    const isFeatured = !!(data && data.featured);
+    btn.classList.toggle('is-featured', isFeatured);
+    btn.textContent = isFeatured ? '⭐ Destacado' : '⭐ Destacar';
+    btn.dataset.featured = isFeatured ? '1' : '0';
+  }
+
+  document.getElementById('featureBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('featureBtn');
+    const next = btn.dataset.featured !== '1';
+    btn.disabled = true;
+    const { error } = await kodexaSupabase.from('projects').update({ featured: next }).eq('id', currentProject.id);
+    btn.disabled = false;
+    if (error) { alert('No se pudo actualizar: ' + error.message); return; }
+    btn.classList.toggle('is-featured', next);
+    btn.textContent = next ? '⭐ Destacado' : '⭐ Destacar';
+    btn.dataset.featured = next ? '1' : '0';
+  });
+
+  document.getElementById('formatProjBtn').addEventListener('click', () => formatCodeMirror(cmEditor));
+
+  document.getElementById('publishBtn').addEventListener('click', () => {
+    const willPublish = !(currentProject && currentProject.published);
+    doSave(willPublish);
+  });
+
+  document.getElementById('saveProjBtn').addEventListener('click', () => doSave(currentProject ? currentProject.published : false));
+
+  async function doSave(publishedOverride) {
+    const title = document.getElementById('titleInput').value.trim() || 'Proyecto sin título';
+    const published = publishedOverride !== undefined ? publishedOverride : (currentProject ? currentProject.published : false);
+
+    const result = KodexaState.saveProject({
+      id: currentProject ? currentProject.id : undefined,
+      title,
+      type: currentType,
+      html: cmEditor.getValue(),
+      published
+    });
+
+    currentProject = result.project;
+    document.getElementById('publishBtn').classList.toggle('is-published', !!published);
+    document.getElementById('publishBtn').textContent = published ? '✓ Publicado' : '🌐 Publicar';
+    document.getElementById('deleteProjBtn').style.display = 'flex';
+
+    const indicator = document.getElementById('saveIndicator');
+    indicator.textContent = '✓ Guardado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+    if (result.newAchievements && result.newAchievements.length) {
+      showInlineAchievementToast(result.newAchievements);
+    }
+
+    // Sube el proyecto a la nube de inmediato (si hay sesión activa) en vez
+    // de esperar el ciclo de 15s del auto-sync — importante sobre todo al
+    // publicar, para que el enlace público quede disponible al instante, y
+    // para que el botón de "Destacar" (que vive directo en la nube) ya
+    // encuentre la fila del proyecto lista.
+    if (typeof KodexaSync !== 'undefined') await KodexaSync.pushNow();
+    refreshFeatureBtn();
+  }
+
+  document.getElementById('deleteProjBtn').addEventListener('click', async () => {
+    if (!currentProject) return;
+    if (!confirm(`¿Eliminar "${currentProject.title}"? Esta acción no se puede deshacer.`)) return;
+    const deletedId = currentProject.id;
+    const btn = document.getElementById('deleteProjBtn');
+    btn.disabled = true;
+    KodexaState.deleteProject(deletedId);
+    if (typeof KodexaSync !== 'undefined') await KodexaSync.deleteProjectNow(deletedId);
+    btn.disabled = false;
+    closeEditor();
+  });
+
+  function showInlineAchievementToast(achievements) {
+    achievements.forEach((a, i) => {
+      setTimeout(() => {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+          position:fixed; top:${20 + i * 78}px; right:20px; z-index:9999;
+          background:linear-gradient(135deg,#1E293B,#243047); border:1px solid rgba(234,179,8,0.4);
+          border-radius:14px; padding:0.85rem 1.1rem; display:flex; align-items:center; gap:0.7rem;
+          box-shadow:0 8px 24px rgba(0,0,0,0.35); font-family:'Inter',sans-serif; color:#F8FAFC;
+          max-width:300px; transform:translateX(120%); transition:transform 0.4s ease;
+        `;
+        toast.innerHTML = `
+          <div style="font-size:1.8rem;">${a.icon}</div>
+          <div>
+            <div style="font-size:0.7rem;color:#EAB308;font-weight:600;text-transform:uppercase;">Logro desbloqueado</div>
+            <div style="font-weight:700;font-size:0.92rem;">${a.name}</div>
+            <div style="font-size:0.78rem;color:#94A3B8;">${a.desc}</div>
+          </div>
+        `;
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => { toast.style.transform = 'translateX(0)'; });
+        setTimeout(() => {
+          toast.style.transform = 'translateX(120%)';
+          setTimeout(() => toast.remove(), 400);
+        }, 4500);
+      }, i * 600);
+    });
+  }
+
+  renderGallery();
+})();
+</script>
+
+</body>
+</html>

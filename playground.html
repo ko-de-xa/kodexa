@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Playground</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --blue-dim: #1D4ED8; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15); --glow: rgba(59,130,246,0.25);
+  }
+
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; line-height: 1.5; overflow: hidden; }
+
+  nav {
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.2rem; background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem;
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.1rem; }
+  .nav-link { color: var(--gray); text-decoration: none; font-size: 0.82rem; font-weight: 500; }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+
+  #app { height: calc(100vh - 56px); display: flex; flex-direction: column; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem;
+    background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .lang-tabs { display: flex; background: var(--bg3); border-radius: 8px; padding: 0.2rem; gap: 0.2rem; }
+  .lang-tab {
+    padding: 0.4rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    color: var(--gray); display: flex; align-items: center; gap: 0.35rem;
+  }
+  .lang-tab.active.html { background: var(--orange); color: white; }
+  .lang-tab.active.css { background: var(--cyan); color: #0F172A; }
+  .lang-tab.active.js { background: var(--yellow); color: #0F172A; }
+  .toolbar-spacer { flex: 1; }
+  .tbtn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--white);
+    padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 0.35rem; white-space: nowrap;
+  }
+  .tbtn:hover { background: #2c3a55; }
+  .tbtn.primary { background: var(--blue); border-color: var(--blue); }
+  .tbtn.primary:hover { background: var(--blue-dim); }
+  .tbtn.ai { background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.4); color: #D8B4FE; }
+  .tbtn.ai:hover { background: rgba(168,85,247,0.25); }
+  select.tbtn { appearance: none; cursor: pointer; }
+
+  .work-area { flex: 1; display: flex; overflow: hidden; }
+  .editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; border-right: 1px solid var(--border); }
+  .preview-pane { flex: 1; display: flex; flex-direction: column; background: white; }
+  .preview-bar {
+    background: var(--bg2); color: var(--gray); font-size: 0.72rem; padding: 0.35rem 0.8rem;
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+  }
+  #previewFrame { flex: 1; width: 100%; border: none; }
+  #plgCodeInput { display: none; }
+
+  /* Panel de resultado de IA (revisión / ejercicio) */
+  .ai-panel {
+    position: fixed; bottom: 0; left: 0; right: 0; max-height: 45vh; background: var(--bg2);
+    border-top: 1px solid rgba(168,85,247,0.35); box-shadow: 0 -8px 24px rgba(0,0,0,0.4);
+    transform: translateY(100%); transition: transform 0.3s ease; z-index: 150; display: flex; flex-direction: column;
+  }
+  .ai-panel.show { transform: translateY(0); }
+  .ai-panel-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1.2rem;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .ai-panel-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 0.5rem; }
+  .ai-panel-close { background: none; border: none; color: var(--gray); font-size: 1.1rem; cursor: pointer; }
+  .ai-panel-body { padding: 0.9rem 1.2rem 1.2rem; overflow-y: auto; font-size: 0.85rem; }
+  .ai-panel-body p { margin-bottom: 0.6rem; }
+  .ai-panel-body code { background: rgba(168,85,247,0.12); padding: 0.1rem 0.35rem; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+  .ai-panel-body pre code { display: block; padding: 0.6rem 0.8rem; overflow-x: auto; }
+  .ai-loading { display: flex; align-items: center; gap: 0.4rem; color: var(--gray); }
+  .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #D8B4FE; animation: aiPulse 1s infinite ease-in-out; }
+  .ai-dot:nth-child(2) { animation-delay: 0.15s; } .ai-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes aiPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+  .ai-use-exercise-btn {
+    margin-top: 0.6rem; background: var(--purple); color: white; border: none; padding: 0.5rem 1rem;
+    border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+  }
+
+  /* Modal: guardar / plantillas / compartir */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 1.6rem; max-width: 460px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .modal-box h3 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; font-size: 1.05rem; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--gray); margin-bottom: 0.4rem; }
+  .form-row input, .form-row select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; color: var(--white); font-family: inherit; font-size: 0.88rem; }
+  .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
+  .btn { padding: 0.6rem 1.1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: var(--blue); color: white; flex: 1; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--white); }
+
+  .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .template-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem; cursor: pointer; text-align: center; }
+  .template-card:hover { border-color: var(--blue); }
+  .template-card .emoji { font-size: 1.6rem; margin-bottom: 0.3rem; }
+  .template-card .name { font-size: 0.8rem; font-weight: 600; }
+
+  .share-link-box { display: flex; gap: 0.5rem; }
+  .share-link-box input { flex: 1; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; }
+
+  /* CodeMirror VS Code Dark (igual que el resto de la app) */
+  .cm-s-vscode-dark.CodeMirror { background: #1E1E1E; color: #D4D4D4; height: 100%; }
+  .cm-s-vscode-dark .CodeMirror-gutters { background: #1E1E1E; border-right: 1px solid #2D2D2D; }
+  .cm-s-vscode-dark .CodeMirror-linenumber { color: #858585; }
+  .cm-s-vscode-dark .CodeMirror-cursor { border-left: 1.5px solid #AEAFAD; }
+  .cm-s-vscode-dark .CodeMirror-selected { background: #264F78; }
+  .cm-s-vscode-dark .CodeMirror-activeline-background { background: rgba(255,255,255,0.04); }
+  .cm-s-vscode-dark .CodeMirror-matchingbracket { color: #D4D4D4 !important; background: rgba(255,255,255,0.12); outline: 1px solid #888; }
+  .cm-s-vscode-dark .cm-keyword { color: #569CD6; } .cm-s-vscode-dark .cm-atom { color: #569CD6; }
+  .cm-s-vscode-dark .cm-builtin { color: #4EC9B0; } .cm-s-vscode-dark .cm-def { color: #DCDCAA; }
+  .cm-s-vscode-dark .cm-variable { color: #9CDCFE; } .cm-s-vscode-dark .cm-variable-2 { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-variable-3 { color: #4EC9B0; } .cm-s-vscode-dark .cm-property { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-string { color: #CE9178; } .cm-s-vscode-dark .cm-string-2 { color: #CE9178; }
+  .cm-s-vscode-dark .cm-comment { color: #6A9955; font-style: italic; } .cm-s-vscode-dark .cm-number { color: #B5CEA8; }
+  .cm-s-vscode-dark .cm-tag { color: #569CD6; } .cm-s-vscode-dark .cm-attribute { color: #9CDCFE; }
+  .cm-s-vscode-dark .cm-qualifier { color: #D7BA7D; } .cm-s-vscode-dark .cm-meta { color: #D7BA7D; }
+  .cm-s-vscode-dark .cm-error { color: #F44747; }
+  .CodeMirror-hints { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; background: #252526; border: 1px solid #454545; border-radius: 4px; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.6); padding: 0.2rem; z-index: 250; }
+  .CodeMirror-hint { color: #D4D4D4; padding: 0.35rem 0.6rem; border-radius: 3px; }
+  li.CodeMirror-hint-active { background: #04395E; color: #FFFFFF; }
+  .CodeMirror-lint-tooltip { font-family: 'Inter', sans-serif; font-size: 0.78rem; background: #252526; border: 1px solid #454545; border-radius: 6px; padding: 0.4rem 0.6rem; color: #D4D4D4; max-width: 320px; z-index: 260; }
+  .CodeMirror-lint-mark-error { background-image: none; border-bottom: 1.5px dotted #F44747; }
+  .CodeMirror-lint-mark-warning { background-image: none; border-bottom: 1.5px dotted #CCA700; }
+  .cm-minimap-wrap { position: absolute; top: 0; right: 0; bottom: 0; width: 50px; overflow: hidden; background: #1E1E1E; border-left: 1px solid #2D2D2D; cursor: pointer; z-index: 5; }
+  .cm-minimap-content { position: absolute; top: 0; left: 0; right: 0; transform-origin: top left; font-family: 'JetBrains Mono', monospace; white-space: pre; pointer-events: none; }
+  .cm-minimap-viewport { position: absolute; left: 0; right: 0; background: rgba(255,255,255,0.07); border-top: 1px solid rgba(255,255,255,0.15); border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .CodeMirror.cm-has-minimap { padding-right: 50px; }
+
+  @media (max-width: 880px) {
+    .work-area { flex-direction: column; }
+    .editor-pane { border-right: none; border-bottom: 1px solid var(--border); height: 55%; }
+    .cm-minimap-wrap { display: none; }
+    .toolbar { overflow-x: auto; flex-wrap: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+  <div class="nav-links">
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link active" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+</nav>
+
+<div id="app">
+  <div class="toolbar">
+    <div class="lang-tabs">
+      <div class="lang-tab active html" data-lang="html"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#E34F26'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#fff'>&lt;/&gt;</text></svg> HTML</div>
+      <div class="lang-tab css" data-lang="css"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#1572B6'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='13' fill='#fff'>&#123;&#125;</text></svg> CSS</div>
+      <div class="lang-tab js" data-lang="js"><svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#F0DB4F'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#1a1a1a'>JS</text></svg> JS</div>
+    </div>
+    <button class="tbtn" id="templatesBtn" data-i18n="play.plantillas">📐 Plantillas</button>
+    <div class="toolbar-spacer"></div>
+    <button class="tbtn ai" id="reviewBtn" data-i18n="play.revisarIA">🔎 Revisar con IA</button>
+    <button class="tbtn ai" id="generateBtn" data-i18n="play.generarEjercicio">✨ Generar ejercicio</button>
+    <button class="tbtn" id="shareBtn" data-i18n="play.compartir">🔗 Compartir</button>
+    <button class="tbtn primary" id="saveBtn" data-i18n="play.guardar">💾 Guardar</button>
+  </div>
+
+  <div class="work-area">
+    <div class="editor-pane">
+      <textarea id="plgCodeInput"></textarea>
+    </div>
+    <div class="preview-pane">
+      <div class="preview-bar">
+        <span data-i18n="play.vistaPrevia">Vista previa en vivo</span>
+        <span id="previewStatus"></span>
+      </div>
+      <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Panel deslizable de resultados IA -->
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-panel-head">
+    <div class="ai-panel-title" id="aiPanelTitle">🔎 Revisión de código</div>
+    <button class="ai-panel-close" id="aiPanelClose">✕</button>
+  </div>
+  <div class="ai-panel-body" id="aiPanelBody"></div>
+</div>
+
+<!-- Modal: plantillas -->
+<div class="modal-overlay" id="templatesModal">
+  <div class="modal-box">
+    <h3>📐 Elige una plantilla</h3>
+    <div class="template-grid" id="templateGrid"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="closeTemplatesBtn" style="width:100%;">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal: generar ejercicio -->
+<div class="modal-overlay" id="generateModal">
+  <div class="modal-box">
+    <h3>✨ Generar ejercicio con IA</h3>
+    <div class="form-row">
+      <label>Tema</label>
+      <select id="exerciseTopic">
+        <option value="HTML básico (estructura, párrafos, listas)">HTML básico</option>
+        <option value="CSS básico (colores, cajas, flexbox)">CSS básico</option>
+        <option value="CSS avanzado (grid, animaciones, responsive)">CSS avanzado</option>
+        <option value="JavaScript básico (variables, funciones, condicionales)">JavaScript básico</option>
+        <option value="JavaScript DOM (eventos, manipulación de elementos)">JavaScript DOM</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Nivel</label>
+      <select id="exerciseLevel">
+        <option value="principiante">Principiante</option>
+        <option value="intermedio">Intermedio</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelGenerateBtn">Cancelar</button>
+      <button class="btn btn-primary" id="confirmGenerateBtn">Generar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: guardar proyecto -->
+<div class="modal-overlay" id="saveModal">
+  <div class="modal-box">
+    <h3 data-i18n="play.guardarComoProyecto">💾 Guardar como proyecto</h3>
+    <div class="form-row">
+      <label data-i18n="play.nombreProyecto">Nombre del proyecto</label>
+      <input type="text" id="saveTitleInput" placeholder="Mi experimento" maxlength="60" data-i18n-attr="placeholder" data-i18n="play.placeholderExperimento">
+    </div>
+    <div class="form-row">
+      <label data-i18n="play.tipo">Tipo</label>
+      <select id="saveTypeSelect">
+        <option value="mini" data-i18n="play.miniProyecto">Mini proyecto</option>
+        <option value="final" data-i18n="play.proyectoFinal">Proyecto final</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelSaveBtn" data-i18n="play.cancelar">Cancelar</button>
+      <button class="btn btn-primary" id="confirmSaveBtn" data-i18n="play.guardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: compartir -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-box">
+    <h3 data-i18n="play.compartirTuCodigo">🔗 Compartir tu código</h3>
+    <p style="color:var(--gray);font-size:0.82rem;margin-bottom:0.8rem;" data-i18n="play.compartirDesc">Cualquiera con este enlace podrá ver y abrir tu código en su propio Playground.</p>
+    <div class="share-link-box">
+      <input type="text" id="shareLinkInput" readonly>
+      <button class="btn btn-primary" id="copyShareLinkBtn" style="flex:0 0 auto;" data-i18n="play.copiar">Copiar</button>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="closeShareBtn" style="width:100%;" data-i18n="play.cerrar">Cerrar</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/xml-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/csslint/1.0.5/csslint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/javascript-lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/css-lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.4/beautify-html.min.js"></script>
+<script src="editor-utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script src="kodexa-ai.js"></script>
+<script src="playground.js"></script>
+<script>
+</script>
+
+</body>
+</html>

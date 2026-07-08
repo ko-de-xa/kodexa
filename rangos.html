@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Rangos y Recompensas</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A; --bg2: #1E293B; --bg3: #243047;
+    --blue: #3B82F6; --green: #22C55E; --white: #F8FAFC; --gray: #94A3B8;
+    --orange: #F97316; --yellow: #EAB308; --cyan: #22D3EE; --purple: #A855F7;
+    --border: rgba(59,130,246,0.15); --glow: rgba(59,130,246,0.25);
+  }
+
+  body {
+    background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif;
+    line-height: 1.6; min-height: 100vh; padding-bottom: 4rem;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(15,23,42,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+
+  .max-container { max-width: 760px; margin: 0 auto; padding: 0 2rem; }
+
+  .page-head { padding: 6.5rem 0 2rem; text-align: center; }
+  .page-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--blue);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem,4vw,2.3rem); font-weight: 700; margin-bottom: 0.5rem; }
+  .page-sub { color: var(--gray); font-size: 0.92rem; }
+
+  /* Resumen del usuario actual */
+  .me-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(168,85,247,0.08));
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 1.3rem 1.6rem; margin-bottom: 2.2rem;
+    display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  }
+  .me-avatar { font-size: 2.4rem; }
+  .me-info { flex: 1; min-width: 180px; }
+  .me-rank { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .me-level { color: var(--gray); font-size: 0.85rem; }
+  .me-xp-bar { height: 8px; background: var(--bg3); border-radius: 100px; overflow: hidden; margin-top: 0.5rem; width: 100%; max-width: 240px; }
+  .me-xp-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 100px; }
+
+  /* Escalera de rangos */
+  .ladder { position: relative; padding-left: 2.2rem; }
+  .ladder::before {
+    content: ''; position: absolute; left: 21px; top: 8px; bottom: 8px; width: 2px;
+    background: linear-gradient(var(--border), var(--border));
+  }
+  .rank-card {
+    position: relative; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.1rem 1.4rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 1.1rem;
+  }
+  .rank-card::before {
+    content: ''; position: absolute; left: -2.2rem; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border);
+  }
+  .rank-card.unlocked::before { background: var(--blue); border-color: var(--blue); }
+  .rank-card.current { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 8px 24px var(--glow); }
+  .rank-card.current::before { background: var(--yellow); border-color: var(--yellow); }
+  .rank-card.locked { opacity: 0.55; }
+
+  .rank-icon { font-size: 2.1rem; width: 52px; text-align: center; flex-shrink: 0; }
+  .rank-icon.locked-icon { filter: grayscale(1); }
+  .rank-body { flex: 1; min-width: 0; }
+  .rank-name-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .rank-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.02rem; }
+  .rank-level-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--gray);
+    background: var(--bg3); padding: 0.12rem 0.5rem; border-radius: 100px;
+  }
+  .rank-current-tag {
+    font-size: 0.7rem; font-weight: 700; color: var(--bg); background: var(--yellow);
+    padding: 0.15rem 0.55rem; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .rank-reward { font-size: 0.82rem; color: var(--gray); margin-top: 0.35rem; }
+  .rank-avatars { font-size: 1.1rem; margin-top: 0.4rem; letter-spacing: 0.15rem; }
+  .rank-avatars.locked-avatars { filter: grayscale(1) opacity(0.4); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-links">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link active" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+</nav>
+
+<div class="max-container">
+  <div class="page-head">
+    <div class="page-eyebrow" data-i18n="rangos.eyebrow">Sistema de XP</div>
+    <div class="page-title" data-i18n="rangos.title">🏆 Rangos y recompensas</div>
+    <div class="page-sub" data-i18n="rangos.sub">Gana XP completando lecciones para subir de nivel, desbloquear avatares y recargar vidas.</div>
+  </div>
+
+  <div class="me-card">
+    <div class="me-avatar" id="meAvatar">🧑‍💻</div>
+    <div class="me-info">
+      <div class="me-rank" id="meRank">Novato</div>
+      <div class="me-level" id="meLevel">Nivel 1 · 0 XP</div>
+      <div class="me-xp-bar"><div class="me-xp-fill" id="meXpFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="ladder" id="ladder"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script>
+(async function () {
+  if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  if (typeof KodexaState !== 'undefined') KodexaState.startSession();
+
+  const p = KodexaState.load();
+  const xpTotal = KodexaState.globalXP(p);
+  const level = KodexaState.getLevel(xpTotal);
+  const xp = KodexaState.getXpProgress(xpTotal);
+  const rank = KodexaState.getRank(level);
+
+  document.getElementById('meAvatar').textContent = p.profile.avatarEmoji || '🧑‍💻';
+  document.getElementById('meRank').textContent = `${rank.icon} ${rank.name}`;
+  document.getElementById('meLevel').textContent = `Nivel ${level} · ${xpTotal.toLocaleString('es-MX')} XP global`;
+  document.getElementById('meXpFill').style.width = xp.pct + '%';
+
+  const ladder = document.getElementById('ladder');
+  KodexaState.RANKS.forEach((r, i) => {
+    const isUnlocked = level >= r.minLevel;
+    const isCurrent = rank.name === r.name;
+    const nextRank = KodexaState.RANKS[i + 1];
+    const levelRange = nextRank ? `Nivel ${r.minLevel}–${nextRank.minLevel - 1}` : `Nivel ${r.minLevel}+`;
+
+    const card = document.createElement('div');
+    card.className = 'rank-card' + (isUnlocked ? ' unlocked' : ' locked') + (isCurrent ? ' current' : '');
+    card.innerHTML = `
+      <div class="rank-icon${isUnlocked ? '' : ' locked-icon'}">${isUnlocked ? r.icon : '🔒'}</div>
+      <div class="rank-body">
+        <div class="rank-name-row">
+          <span class="rank-name">${r.name}</span>
+          <span class="rank-level-tag">${levelRange}</span>
+          ${isCurrent ? '<span class="rank-current-tag">Tu rango actual</span>' : ''}
+        </div>
+        ${r.reward ? `<div class="rank-reward">🎁 ${r.reward}</div>` : `<div class="rank-reward">Rango inicial</div>`}
+        <div class="rank-avatars${isUnlocked ? '' : ' locked-avatars'}">${isUnlocked ? r.unlockAvatars.join(' ') : '🔒 🔒'}</div>
+      </div>
+    `;
+    ladder.appendChild(card);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodexa — Mi Dashboard</title>
+<link rel="icon" type="image/png" href="kodexa.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F172A;
+    --bg2: #1E293B;
+    --bg3: #243047;
+    --blue: #3B82F6;
+    --blue-dim: #1D4ED8;
+    --green: #22C55E;
+    --white: #F8FAFC;
+    --gray: #94A3B8;
+    --orange: #F97316;
+    --yellow: #EAB308;
+    --cyan: #22D3EE;
+    --purple: #A855F7;
+    --border: rgba(59,130,246,0.15);
+    --glow: rgba(59,130,246,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding-bottom: 4rem;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(15,23,42,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700;
+    color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--white); }
+  .nav-stats { display: flex; align-items: center; gap: 1.1rem; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.88rem; }
+  .nav-stat { display: flex; align-items: center; gap: 0.3rem; }
+  .nav-stat.lives { color: #FB7185; }
+  .nav-stat.points { color: var(--yellow); }
+
+  .max-container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ─── ENCABEZADO ─── */
+  .dash-header {
+    padding: 6.5rem 0 2rem;
+    display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  }
+  .dash-avatar-big {
+    width: 78px; height: 78px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; flex-shrink: 0;
+    box-shadow: 0 8px 24px var(--glow);
+    cursor: pointer; position: relative;
+  }
+  .dash-avatar-big:hover::after {
+    content: '✏️ Cambiar'; position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 0.65rem; color: var(--gray); white-space: nowrap;
+  }
+  .dash-id h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .dash-rank {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.85rem; font-weight: 600; color: var(--yellow);
+    background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.25);
+    padding: 0.2rem 0.7rem; border-radius: 100px;
+  }
+  .dash-bio { color: var(--gray); font-size: 0.85rem; margin-top: 0.5rem; max-width: 420px; }
+  .edit-profile-btn {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--white);
+    padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .edit-profile-btn:hover { background: var(--bg3); }
+  .dash-header-actions { margin-left: auto; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .share-profile-btn {
+    background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: var(--blue);
+    padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .share-profile-btn:hover { background: rgba(59,130,246,0.18); }
+
+  /* ─── XP BAR ─── */
+  .xp-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.3rem 1.5rem; margin-bottom: 1.5rem;
+  }
+  .xp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.7rem; }
+  .xp-level { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem; }
+  .xp-level span { color: var(--blue); }
+  .xp-count { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--gray); }
+  .xp-bar { height: 10px; background: var(--bg3); border-radius: 100px; overflow: hidden; border: 1px solid var(--border); }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 100px; transition: width 0.6s ease; }
+  .xp-next { font-size: 0.75rem; color: var(--gray); margin-top: 0.5rem; }
+
+  /* ─── GRID DE STATS ─── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; }
+  .stat-card-ring { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .accuracy-ring-wrap { position: relative; width: 64px; height: 64px; margin: 0.4rem 0 0.2rem; }
+  .accuracy-ring { width: 64px; height: 64px; transform: rotate(-90deg); }
+  .accuracy-ring-track { fill: none; stroke: var(--bg3); stroke-width: 6; }
+  .accuracy-ring-fill {
+    fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round;
+    stroke-dasharray: 163.36; stroke-dashoffset: 163.36; transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
+  }
+  .accuracy-ring-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem; color: var(--white);
+  }
+  .accuracy-ring-caption { font-size: 0.7rem; color: var(--gray); margin-top: 0.1rem; }
+  .stat-card-label { font-size: 0.75rem; color: var(--gray); margin-bottom: 0.4rem; }
+  .stat-card-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .stat-card-value.blue { color: var(--blue); }
+  .stat-card-value.green { color: var(--green); }
+  .stat-card-value.yellow { color: var(--yellow); }
+  .stat-card-value.orange { color: var(--orange); }
+  .stat-card-value.purple { color: var(--purple); }
+
+  /* ─── SECCIONES ─── */
+  .section-block { margin-bottom: 1.6rem; }
+  .section-block-title {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.05rem;
+    margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .panel-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 1.3rem 1.5rem; }
+
+  /* Progreso por lenguaje */
+  .lang-row { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+  .lang-row:last-child { border-bottom: none; }
+  .lang-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .lang-info { flex: 1; min-width: 0; }
+  .lang-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .lang-bar-track { height: 6px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+  .lang-bar-fill { height: 100%; border-radius: 100px; transition: width 0.6s ease; }
+  .lang-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--gray); flex-shrink: 0; }
+
+  /* Ruta Full Stack */
+  .fullstack-card { background: linear-gradient(160deg, rgba(168,85,247,0.08), var(--bg2)); border-color: rgba(168,85,247,0.25); }
+  .fs-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem; }
+  .fs-level { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .fs-level span { color: var(--purple); }
+  .fs-btn { background: var(--purple); color: white; text-decoration: none; padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+  .fs-btn:hover { background: #9333ea; }
+  .fs-bar-track { height: 10px; background: var(--bg3); border-radius: 100px; overflow: hidden; margin-bottom: 0.6rem; }
+  .fs-bar-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); border-radius: 100px; transition: width 0.6s ease; }
+  .fs-meta { font-size: 0.8rem; color: var(--gray); }
+
+  /* Cursos Individuales (lista compacta) */
+  .course-row { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--white); }
+  .course-row:last-child { border-bottom: none; }
+  .course-row.locked { opacity: 0.45; pointer-events: none; }
+  .course-row-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: var(--bg3); }
+  .course-row-info { flex: 1; min-width: 0; }
+  .course-row-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .course-row-bar-track { height: 6px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+  .course-row-bar-fill { height: 100%; border-radius: 100px; background: var(--blue); transition: width 0.6s ease; }
+  .course-row-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--gray); flex-shrink: 0; }
+
+  /* Objetivos */
+  .obj-row { margin-bottom: 1.2rem; }
+  .obj-row:last-child { margin-bottom: 0; }
+  .obj-top { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .obj-top strong { font-weight: 600; }
+  .obj-bar-track { height: 8px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+  .obj-bar-fill { height: 100%; border-radius: 100px; transition: width 0.6s ease; }
+  .obj-done { color: var(--green); }
+
+  /* Logros mini-grid */
+  .ach-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.7rem; }
+  .ach-mini {
+    aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; background: var(--bg3); border: 1px solid var(--border); position: relative;
+  }
+  .ach-mini.locked { filter: grayscale(1) opacity(0.3); }
+  .ach-mini.unlocked { background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.3); }
+  .ach-footer { margin-top: 0.9rem; text-align: right; }
+  .ach-footer a { color: var(--blue); text-decoration: none; font-size: 0.82rem; font-weight: 600; }
+
+  /* Modal de edición de perfil */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 1rem;
+    overflow-y: auto;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 1.8rem;
+    max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; margin: auto;
+  }
+  .modal-box h3 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1.1rem; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--gray); margin-bottom: 0.4rem; }
+  .form-row input, .form-row textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.65rem 0.85rem; color: var(--white); font-family: inherit; font-size: 0.9rem;
+  }
+  .emoji-picker { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .avatar-photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.4rem; }
+  .avatar-photo-preview {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-photo-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+  .social-links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .social-input-group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .social-input-wrap { display: flex; align-items: center; gap: 0.5rem; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 0 0.7rem; }
+  .social-input-wrap .social-icon { font-size: 0.95rem; flex-shrink: 0; }
+  .social-input-wrap input { flex: 1; background: transparent; border: none; padding: 0.65rem 0; color: var(--white); font-family: inherit; font-size: 0.85rem; outline: none; min-width: 0; }
+  .social-label-input {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--gray);
+    padding: 0.4rem 0.7rem; font-family: inherit; font-size: 0.76rem; outline: none;
+  }
+  @media (max-width: 480px) { .social-links-grid { grid-template-columns: 1fr; } }
+  .emoji-opt {
+    width: 42px; height: 42px; border-radius: 10px; background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem; cursor: pointer;
+  }
+  .emoji-opt.selected { border-color: var(--blue); background: rgba(59,130,246,0.15); }
+  .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.3rem; }
+  .btn { padding: 0.65rem 1.2rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: var(--blue); color: white; flex: 1; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--white); }
+
+  @media (max-width: 640px) {
+    .dash-header { padding-top: 6rem; }
+    .dash-header-actions { margin-left: 0; width: 100%; }
+    .dash-header-actions .edit-profile-btn, .dash-header-actions .share-profile-btn { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-links">
+    <a href="index.html#cursos" class="nav-logo"><span>&lt;</span>Kodexa<span>/&gt;</span></a>
+    <a href="cursos.html" class="nav-link" data-i18n="navApp.cursos">🗺️ Cursos</a>
+    <a href="dashboard.html" class="nav-link active" data-i18n="navApp.dashboard">📊 Dashboard</a>
+    <a href="rangos.html" class="nav-link" data-i18n="navApp.rangos">🏆 Rangos</a>
+    <a href="logros.html" class="nav-link" data-i18n="navApp.logros">🥇 Logros</a>
+    <a href="proyectos.html" class="nav-link" data-i18n="navApp.proyectos">🛠️ Proyectos</a>
+    <a href="playground.html" class="nav-link" data-i18n="navApp.playground">🧪 Playground</a>
+    <a href="certificados.html" class="nav-link" data-i18n="navApp.certificados">📜 Certificados</a>
+  </div>
+  <div class="nav-stats">
+    <span class="nav-stat points">⭐ <span id="globalXpCount">0</span> XP</span>
+  </div>
+</nav>
+
+<div class="max-container">
+
+  <!-- ENCABEZADO / PERFIL -->
+  <div class="dash-header">
+    <div class="dash-avatar-big" id="avatarBtn">🧑‍💻</div>
+    <div class="dash-id">
+      <h1 id="profileName">Estudiante</h1>
+      <div class="dash-rank" id="rankBadge">🌱 Novato</div>
+      <div class="dash-bio" id="profileBio"></div>
+    </div>
+    <div class="dash-header-actions">
+      <button class="share-profile-btn" id="shareProfileBtn" style="display:none;">🔗 Compartir perfil</button>
+      <button class="edit-profile-btn" id="editProfileBtn" data-i18n="dash.editarPerfil">✏️ Editar perfil</button>
+    </div>
+  </div>
+
+  <!-- XP / NIVEL -->
+  <div class="xp-card">
+    <div class="xp-top">
+      <div class="xp-level"><span data-i18n="dash.nivel">Nivel</span> <span id="levelNum">1</span> — <span id="rankName">Novato</span></div>
+      <div class="xp-count"><span id="xpIntoLevel">0</span> / <span id="xpNeeded">100</span> XP</div>
+    </div>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div class="xp-next" id="xpNextText"></div>
+    <a href="rangos.html" style="display:inline-block;margin-top:0.7rem;font-size:0.8rem;color:var(--blue);text-decoration:none;font-weight:600;" data-i18n="dash.verRangos">Ver todos los rangos y recompensas →</a>
+  </div>
+
+  <!-- STATS RÁPIDAS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-label" data-i18n="dash.xpTotal">XP total</div>
+      <div class="stat-card-value blue" id="statXp">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label" data-i18n="dash.rachaActual">Racha actual</div>
+      <div class="stat-card-value yellow" id="statStreak">0 🔥</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label" data-i18n="dash.horasEstudiadas">Horas estudiadas</div>
+      <div class="stat-card-value green" id="statHours">0h</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label" data-i18n="dash.leccionesCompletadas">Lecciones completadas</div>
+      <div class="stat-card-value purple" id="statLessons">0</div>
+    </div>
+    <div class="stat-card stat-card-ring">
+      <div class="stat-card-label" data-i18n="dash.precision">Precisión</div>
+      <div class="accuracy-ring-wrap">
+        <svg viewBox="0 0 64 64" class="accuracy-ring" id="accuracyRingSvg">
+          <circle cx="32" cy="32" r="26" class="accuracy-ring-track"></circle>
+          <circle cx="32" cy="32" r="26" class="accuracy-ring-fill" id="accuracyRingFill"></circle>
+        </svg>
+        <div class="accuracy-ring-text" id="statAccuracy">—</div>
+      </div>
+      <div class="accuracy-ring-caption" id="statAccuracyCaption"></div>
+    </div>
+  </div>
+
+  <!-- RECOMENDACIÓN IA -->
+  <div class="section-block">
+    <div class="section-block-title" data-i18n="dash.recomendado">🤖 Recomendado para ti</div>
+    <div class="panel-box" id="aiRecoBox">
+      <div style="color:var(--gray);font-size:0.85rem;" data-i18n="dash.generandoReco">Generando una recomendación personalizada…</div>
+    </div>
+  </div>
+
+  <!-- RUTA FULL STACK -->
+  <div class="section-block">
+    <div class="section-block-title" data-i18n="dash.fullstackTitle">🚀 Ruta Full Stack</div>
+    <div class="panel-box fullstack-card" id="fullstackCard"></div>
+  </div>
+
+  <!-- CURSOS INDIVIDUALES -->
+  <div class="section-block">
+    <div class="section-block-title"><span data-i18n="dash.cursosIndividuales">📚 Cursos Individuales</span> <span style="color:var(--gray);font-weight:400;font-size:0.85rem;" data-i18n="dash.progresoIndependiente">— cada uno con su propio progreso, independiente</span></div>
+    <div class="panel-box" id="individualCoursesBox"></div>
+  </div>
+
+  <!-- OBJETIVOS -->
+  <div class="section-block">
+    <div class="section-block-title" data-i18n="dash.objetivos">🎯 Objetivos</div>
+    <div class="panel-box">
+      <div class="obj-row">
+        <div class="obj-top">
+          <span><span data-i18n="dash.metaDiaria">Meta diaria</span> — <strong id="dailyGoalLabel">15 min</strong></span>
+          <span id="dailyGoalStatus">0 / 15 min</span>
+        </div>
+        <div class="obj-bar-track"><div class="obj-bar-fill" id="dailyGoalFill" style="width:0%;background:var(--blue);"></div></div>
+      </div>
+      <div class="obj-row">
+        <div class="obj-top">
+          <span><span data-i18n="dash.metaSemanal">Meta semanal</span> — <strong id="weeklyGoalLabel">5 lecciones</strong></span>
+          <span id="weeklyGoalStatus">0 / 5</span>
+        </div>
+        <div class="obj-bar-track"><div class="obj-bar-fill" id="weeklyGoalFill" style="width:0%;background:var(--purple);"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGROS -->
+  <div class="section-block">
+    <div class="section-block-title"><span data-i18n="dash.logros">🏅 Logros</span> <span style="color:var(--gray);font-weight:400;font-size:0.85rem;" id="achCountLabel"></span></div>
+    <div class="panel-box">
+      <div class="ach-mini-grid" id="achGrid"></div>
+      <div class="ach-footer"><a href="logros.html" data-i18n="dash.verVitrina">Ver vitrina completa de logros →</a></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL EDITAR PERFIL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal-box">
+    <h3 data-i18n="dash.editarPerfilTitle">Editar perfil</h3>
+    <div class="form-row">
+      <label data-i18n="dash.avatar">Avatar</label>
+      <div class="avatar-photo-row">
+        <div class="avatar-photo-preview" id="avatarPhotoPreview">🧑‍💻</div>
+        <div class="avatar-photo-actions">
+          <label class="btn btn-ghost btn-sm" for="avatarPhotoInput" style="cursor:pointer;" data-i18n="dash.subirFoto">📷 Subir foto</label>
+          <input type="file" id="avatarPhotoInput" accept="image/*" style="display:none;">
+          <button class="btn btn-ghost btn-sm" id="removePhotoBtn" style="display:none;" data-i18n="dash.quitarFoto">Quitar foto</button>
+        </div>
+      </div>
+      <div class="form-hint" style="font-size:0.72rem;color:var(--gray);margin:0.5rem 0;" data-i18n="dash.elegirEmoji">O elige un emoji como avatar:</div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+    </div>
+    <div class="form-row">
+      <label data-i18n="dash.nombre">Nombre</label>
+      <input type="text" id="nameInput" placeholder="Tu nombre" data-i18n-attr="placeholder" data-i18n="dash.placeholderNombre">
+    </div>
+    <div class="form-row" id="usernameRow" style="display:none;">
+      <label data-i18n="dash.nombreUsuario">Nombre de usuario (@usuario)</label>
+      <input type="text" id="usernameInput" placeholder="ej. oscar_dev" pattern="[a-zA-Z0-9_]{3,20}">
+      <div class="form-hint" style="font-size:0.72rem;color:var(--gray);margin-top:0.3rem;" data-i18n="dash.hintUsername">Es tu identificador público (aparece en el menú y tu perfil público).</div>
+    </div>
+    <div class="form-row" id="fullNameRow" style="display:none;">
+      <label data-i18n="dash.nombreCompleto">Nombre completo</label>
+      <input type="text" id="fullNameInput" placeholder="Tu nombre real, como aparecerá en tus certificados" data-i18n-attr="placeholder" data-i18n="dash.placeholderNombreCompleto">
+      <div class="form-hint" style="font-size:0.72rem;color:var(--gray);margin-top:0.3rem;" data-i18n="dash.hintCertificados">Este es el nombre que se imprime en tus certificados — no tiene que ser público.</div>
+    </div>
+    <div class="form-row">
+      <label data-i18n="dash.biografia">Biografía</label>
+      <textarea id="bioInput" rows="3" placeholder="Cuéntanos algo sobre ti..." data-i18n-attr="placeholder" data-i18n="dash.placeholderBio"></textarea>
+    </div>
+    <div class="form-row" id="socialLinksRow" style="display:none;">
+      <label>Redes y sitio web</label>
+      <div class="social-links-grid">
+        <div class="social-input-group">
+          <div class="social-input-wrap">
+            <span class="social-icon">🐙</span>
+            <input type="text" id="githubInput" placeholder="usuario de GitHub">
+          </div>
+          <input type="text" id="githubLabelInput" class="social-label-input" placeholder="Descripción (opcional, ej. Mis proyectos)">
+        </div>
+        <div class="social-input-group">
+          <div class="social-input-wrap">
+            <span class="social-icon">💼</span>
+            <input type="text" id="linkedinInput" placeholder="usuario de LinkedIn">
+          </div>
+          <input type="text" id="linkedinLabelInput" class="social-label-input" placeholder="Descripción (opcional)">
+        </div>
+        <div class="social-input-group">
+          <div class="social-input-wrap">
+            <span class="social-icon">🐦</span>
+            <input type="text" id="twitterInput" placeholder="usuario de X / Twitter">
+          </div>
+          <input type="text" id="twitterLabelInput" class="social-label-input" placeholder="Descripción (opcional)">
+        </div>
+        <div class="social-input-group">
+          <div class="social-input-wrap">
+            <span class="social-icon">🌐</span>
+            <input type="text" id="websiteInput" placeholder="tuweb.com">
+          </div>
+          <input type="text" id="websiteLabelInput" class="social-label-input" placeholder="Descripción (opcional)">
+        </div>
+      </div>
+      <div class="form-hint" style="font-size:0.72rem;color:var(--gray);margin-top:0.4rem;">Puedes escribir solo tu @usuario, o pegar el enlace completo — funciona igual. La descripción es el texto que se muestra en tu perfil público (si la dejas vacía, se usa el nombre de la red).</div>
+    </div>
+    <div id="profileMsg" style="display:none;font-size:0.8rem;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.8rem;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelProfileBtn" data-i18n="dash.cancelar">Cancelar</button>
+      <button class="btn btn-primary" id="saveProfileBtn" data-i18n="dash.guardar">Guardar</button>
+    </div>
+
+    <div id="passwordSection" style="display:none;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--border);">
+      <h3 style="font-size:0.95rem;" data-i18n="dash.cambiarContrasena">Cambiar contraseña</h3>
+      <div class="form-row">
+        <label data-i18n="dash.contrasenaActual">Contraseña actual</label>
+        <input type="password" id="currentPasswordInput" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="form-row">
+        <label data-i18n="dash.contrasenaNueva">Contraseña nueva</label>
+        <input type="password" id="newPasswordInput" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+      <div id="passwordMsg" style="display:none;font-size:0.8rem;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.8rem;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="changePasswordBtn" data-i18n="dash.cambiarContrasena">Cambiar contraseña</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lessons.js"></script>
+<script src="kodexa-content.js"></script>
+<script src="final-projects.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="kodexa-state.js"></script>
+<script src="kodexa-auth.js"></script>
+<script src="kodexa-sync.js"></script>
+<script src="kodexa-session.js"></script>
+<script src="kodexa-nav-auth.js"></script>
+<script src="kodexa-mobile-nav.js"></script>
+<script src="kodexa-ai.js"></script>
+<script>
+(function () {
+  // Catálogo de logros: arranca con el respaldo local para que el primer
+  // render no tenga que esperar a la red, y se reemplaza por el real de
+  // la base de datos en cuanto llega (ver loadAchievementCatalog más abajo).
+  let achievementCatalog = KodexaState.ACHIEVEMENTS.map(a => ({ id: a.id, name: a.name, icon: a.icon, desc: a.desc }));
+
+  const ROUTE_META = {
+    html:       { label: 'HTML5',      icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#E34F26'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#fff'>&lt;/&gt;</text></svg>", color: 'var(--orange)', dim: 'rgba(249,115,22,0.15)' },
+    css:        { label: 'CSS3',       icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#1572B6'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='13' fill='#fff'>&#123;&#125;</text></svg>", color: '#22D3EE',       dim: 'rgba(34,211,238,0.15)' },
+    javascript: { label: 'JavaScript', icon: "<svg viewBox='0 0 32 32' width='1em' height='1em' style='vertical-align:-0.15em;'><rect width='32' height='32' rx='7' fill='#F0DB4F'/><text x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='12' fill='#1a1a1a'>JS</text></svg>", color: 'var(--yellow)', dim: 'rgba(234,179,8,0.15)' }
+  };
+
+  // ─── Ruta Full Stack: un único track ("fullstack:fullstack") que avanza
+  // paso a paso por FULLSTACK_PATH.steps, sin depender de Cursos Individuales ──
+  function renderFullstackCard() {
+    const box = document.getElementById('fullstackCard');
+    if (typeof FULLSTACK_PATH === 'undefined') { box.innerHTML = ''; return; }
+
+    const track = KodexaState.loadTrack('fullstack', 'fullstack');
+    const level = KodexaState.getLevel(track.points);
+
+    let totalLessons = 0, doneLessons = 0, currentStep = null;
+    FULLSTACK_PATH.steps.forEach(step => {
+      if (!courseIsAvailable(step)) { if (!currentStep) currentStep = step; return; }
+      const stepLessons = lessonModules[step].lessons;
+      totalLessons += stepLessons.length;
+      const stepDone = stepLessons.filter(l => track.completed.includes(l.id)).length;
+      doneLessons += stepDone;
+      if (!currentStep && stepDone < stepLessons.length) currentStep = step;
+    });
+    if (!currentStep) currentStep = FULLSTACK_PATH.steps[FULLSTACK_PATH.steps.length - 1];
+
+    const pct = totalLessons ? Math.round((doneLessons / totalLessons) * 100) : 0;
+    const stepMeta = COURSE_CATALOG[currentStep];
+    const started = track.completed.length > 0;
+
+    box.innerHTML = `
+      <div class="fs-head">
+        <div class="fs-level">Nivel <span>${level}</span> de la ruta · Paso actual: ${stepMeta.icon} ${stepMeta.title}</div>
+        <a href="niveles.html?modo=fullstack" class="fs-btn">${started ? 'Continuar Ruta' : 'Empezar Ruta'}</a>
+      </div>
+      <div class="fs-bar-track"><div class="fs-bar-fill" style="width:${pct}%"></div></div>
+      <div class="fs-meta">${doneLessons} de ${totalLessons} lecciones de la ruta completa · ${pct}% · ${track.points} XP en esta ruta</div>
+    `;
+  }
+
+  // ─── Cursos Individuales: uno por curso del catálogo, cada uno con su
+  // propio track ("individual:<curso>"), totalmente independientes entre sí ──
+  function renderIndividualCourses() {
+    const box = document.getElementById('individualCoursesBox');
+    if (typeof COURSE_CATALOG === 'undefined') { box.innerHTML = ''; return; }
+
+    box.innerHTML = '';
+    Object.keys(COURSE_CATALOG).forEach(key => {
+      const meta = COURSE_CATALOG[key];
+      const available = courseIsAvailable(key);
+
+      let pct = 0, done = 0, total = 0;
+      if (available) {
+        const track = KodexaState.loadTrack('individual', key);
+        total = lessonModules[key].lessons.length;
+        done = lessonModules[key].lessons.filter(l => track.completed.includes(l.id)).length;
+        pct = total ? Math.round((done / total) * 100) : 0;
+      }
+
+      const row = document.createElement(available ? 'a' : 'div');
+      row.className = 'course-row' + (available ? '' : ' locked');
+      if (available) row.href = `niveles.html?modo=individual&curso=${key === 'javascript' ? 'js' : key}`;
+      const finalProjectReady = available && pct === 100 && typeof FINAL_PROJECTS !== 'undefined' && FINAL_PROJECTS[key];
+      row.innerHTML = `
+        <div class="course-row-icon">${available ? meta.icon : '🔒'}</div>
+        <div class="course-row-info">
+          <div class="course-row-title">${meta.title}${finalProjectReady ? ' <span style="color:var(--purple);font-size:0.72rem;">· 🏗️ Proyecto final listo</span>' : ''}</div>
+          <div class="course-row-bar-track"><div class="course-row-bar-fill" style="width:${pct}%;background:${meta.color};"></div></div>
+        </div>
+        <div class="course-row-pct">${available ? `${done}/${total} · ${pct}%` : 'Próximamente'}</div>
+      `;
+      if (finalProjectReady) {
+        row.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.location.href = `proyecto-final.html?curso=${key === 'javascript' ? 'js' : key}`;
+        });
+      }
+      box.appendChild(row);
+    });
+  }
+
+  function render() {
+    const p = KodexaState.load();
+    const xpTotal = KodexaState.globalXP(p);
+    const level = KodexaState.getLevel(xpTotal);
+    const xp = KodexaState.getXpProgress(xpTotal);
+    const rank = KodexaState.getRank(level);
+    const nextRank = KodexaState.getNextRank(level);
+
+    // Nav
+    document.getElementById('globalXpCount').textContent = xpTotal.toLocaleString('es-MX');
+
+    // Perfil
+    document.getElementById('avatarBtn').textContent = p.profile.avatarEmoji || '🧑‍💻';
+    document.getElementById('profileName').textContent = p.profile.name || 'Estudiante';
+    document.getElementById('rankBadge').textContent = `${rank.icon} ${rank.name}`;
+    document.getElementById('profileBio').textContent = p.profile.bio || 'Aún no agregas una biografía.';
+
+    // XP (global — la meta-progresión de rangos/avatares es una sola, sin importar en qué curso o ruta se gane)
+    document.getElementById('levelNum').textContent = level;
+    document.getElementById('rankName').textContent = rank.name;
+    document.getElementById('xpIntoLevel').textContent = xp.current;
+    document.getElementById('xpNeeded').textContent = xp.needed;
+    document.getElementById('xpFill').style.width = xp.pct + '%';
+    document.getElementById('xpNextText').textContent = nextRank
+      ? `Te faltan ${ (nextRank.minLevel - level) } niveles para ser ${nextRank.icon} ${nextRank.name}`
+      : '¡Has alcanzado el rango máximo! 👑';
+
+    // Stats rápidas (globales: suman TODOS los tracks — individual + full stack)
+    document.getElementById('statXp').textContent = xpTotal.toLocaleString('es-MX');
+    document.getElementById('statStreak').textContent = `${p.streak || 0} 🔥`;
+    document.getElementById('statHours').textContent = KodexaState.formatStudyTime(p.hoursStudied || 0);
+    document.getElementById('statLessons').textContent = KodexaState.sumCompletedAcrossTracks(p);
+    const acc = p.stats.totalAttempts > 0
+      ? Math.round(((p.stats.totalAttempts - p.stats.totalErrors) / p.stats.totalAttempts) * 100)
+      : null;
+    const ringFill = document.getElementById('accuracyRingFill');
+    const ringCaption = document.getElementById('statAccuracyCaption');
+    const CIRCUMFERENCE = 163.36;
+    if (acc === null) {
+      document.getElementById('statAccuracy').textContent = '—';
+      ringFill.style.strokeDashoffset = CIRCUMFERENCE;
+      ringCaption.textContent = 'Aún sin datos';
+    } else {
+      document.getElementById('statAccuracy').textContent = acc + '%';
+      ringFill.style.strokeDashoffset = CIRCUMFERENCE - (CIRCUMFERENCE * acc / 100);
+      ringFill.style.stroke = acc >= 80 ? 'var(--green)' : acc >= 50 ? 'var(--orange)' : '#EF4444';
+      ringCaption.textContent = `${p.stats.totalAttempts - p.stats.totalErrors} de ${p.stats.totalAttempts} intentos`;
+    }
+
+    renderFullstackCard();
+    renderIndividualCourses();
+
+    // Objetivos (globales: cuentan lecciones de cualquier curso/ruta)
+    const daily = p.objectives.daily;
+    const dailyMin = daily.date === new Date().toDateString() ? daily.minutesToday : 0;
+    const dailyPct = Math.min(100, Math.round((dailyMin / daily.goalMinutes) * 100));
+    document.getElementById('dailyGoalLabel').textContent = `${daily.goalMinutes} min`;
+    document.getElementById('dailyGoalStatus').innerHTML = dailyMin >= daily.goalMinutes
+      ? `<span class="obj-done">✓ Completado</span>`
+      : `${Math.round(dailyMin)} / ${daily.goalMinutes} min`;
+    document.getElementById('dailyGoalFill').style.width = dailyPct + '%';
+
+    const weekly = p.objectives.weekly;
+    const weeklyPct = Math.min(100, Math.round((weekly.lessonsThisWeek / weekly.goalLessons) * 100));
+    document.getElementById('weeklyGoalLabel').textContent = `${weekly.goalLessons} lecciones`;
+    document.getElementById('weeklyGoalStatus').innerHTML = weekly.lessonsThisWeek >= weekly.goalLessons
+      ? `<span class="obj-done">✓ Completado</span>`
+      : `${weekly.lessonsThisWeek} / ${weekly.goalLessons}`;
+    document.getElementById('weeklyGoalFill').style.width = weeklyPct + '%';
+
+    // Logros
+    const achGrid = document.getElementById('achGrid');
+    achGrid.innerHTML = '';
+    const unlockedSet = new Set(p.achievements || []);
+    document.getElementById('achCountLabel').textContent = `${unlockedSet.size} / ${achievementCatalog.length}`;
+    achievementCatalog.forEach(a => {
+      const isUnlocked = unlockedSet.has(a.id);
+      const cell = document.createElement('div');
+      cell.className = 'ach-mini ' + (isUnlocked ? 'unlocked' : 'locked');
+      cell.innerHTML = isUnlocked ? a.icon : '🔒';
+      cell.title = isUnlocked ? `${a.name} — ${a.desc}` : `??? — ${a.desc}`;
+      achGrid.appendChild(cell);
+    });
+  }
+
+  // ─── Edición de perfil ───
+  const modal = document.getElementById('profileModal');
+  const emojiPicker = document.getElementById('emojiPicker');
+  const avatarPhotoPreview = document.getElementById('avatarPhotoPreview');
+  let selectedEmoji = '🧑‍💻';
+  let currentAvatarUrl = null;
+  let removedPhoto = false;
+
+  // Muestra la URL completa guardada como solo el @usuario en el campo,
+  // para que editar sea más cómodo (el usuario no tiene que ver ni volver
+  // a escribir "https://github.com/" cada vez).
+  function stripKnownPrefix(value, prefix) {
+    if (!value) return '';
+    return value.startsWith(prefix) ? value.slice(prefix.length) : value;
+  }
+
+  function renderAvatarPreview() {
+    if (currentAvatarUrl && !removedPhoto) {
+      avatarPhotoPreview.innerHTML = `<img src="${currentAvatarUrl}" alt="Tu foto de perfil">`;
+    } else {
+      avatarPhotoPreview.textContent = selectedEmoji;
+    }
+    document.getElementById('removePhotoBtn').style.display = (currentAvatarUrl && !removedPhoto) ? 'inline-flex' : 'none';
+  }
+
+  async function openModal() {
+    const p = KodexaState.load();
+    const level = KodexaState.getLevel(KodexaState.globalXP(p));
+    const unlocked = new Set(KodexaState.getUnlockedAvatars(level));
+    selectedEmoji = p.profile.avatarEmoji || '🧑‍💻';
+    currentAvatarUrl = null;
+    removedPhoto = false;
+    document.getElementById('nameInput').value = p.profile.name || '';
+    document.getElementById('bioInput').value = p.profile.bio || '';
+    document.getElementById('profileMsg').style.display = 'none';
+    document.getElementById('passwordMsg').style.display = 'none';
+    document.getElementById('currentPasswordInput').value = '';
+    document.getElementById('newPasswordInput').value = '';
+
+    // El nombre de usuario, nombre completo, foto y cambio de contraseña
+    // solo existen con sesión iniciada (viven en Supabase, no en localStorage).
+    const usernameRow = document.getElementById('usernameRow');
+    const fullNameRow = document.getElementById('fullNameRow');
+    const passwordSection = document.getElementById('passwordSection');
+    const socialLinksRow = document.getElementById('socialLinksRow');
+    if (typeof KodexaAuth !== 'undefined' && KodexaAuth.isReady()) {
+      const user = await KodexaAuth.getCurrentUser();
+      if (user) {
+        const profile = await KodexaAuth.getCurrentProfile();
+        usernameRow.style.display = 'block';
+        fullNameRow.style.display = 'block';
+        passwordSection.style.display = 'block';
+        socialLinksRow.style.display = 'block';
+        document.getElementById('usernameInput').value = (profile && profile.username) || '';
+        document.getElementById('fullNameInput').value = (profile && profile.full_name) || '';
+        document.getElementById('githubInput').value = stripKnownPrefix(profile && profile.github_url, 'https://github.com/');
+        document.getElementById('linkedinInput').value = stripKnownPrefix(profile && profile.linkedin_url, 'https://linkedin.com/in/');
+        document.getElementById('twitterInput').value = stripKnownPrefix(profile && profile.twitter_url, 'https://x.com/');
+        document.getElementById('websiteInput').value = stripKnownPrefix(profile && profile.website_url, 'https://');
+        const savedLabels = (profile && profile.social_labels) || {};
+        document.getElementById('githubLabelInput').value = savedLabels.github || '';
+        document.getElementById('linkedinLabelInput').value = savedLabels.linkedin || '';
+        document.getElementById('twitterLabelInput').value = savedLabels.twitter || '';
+        document.getElementById('websiteLabelInput').value = savedLabels.website || '';
+        currentAvatarUrl = (profile && profile.avatar_url) || null;
+      } else {
+        usernameRow.style.display = 'none';
+        fullNameRow.style.display = 'none';
+        passwordSection.style.display = 'none';
+        socialLinksRow.style.display = 'none';
+      }
+    } else {
+      usernameRow.style.display = 'none';
+      fullNameRow.style.display = 'none';
+      passwordSection.style.display = 'none';
+      socialLinksRow.style.display = 'none';
+    }
+    renderAvatarPreview();
+
+    emojiPicker.innerHTML = '';
+    KodexaState.getAllAvatars().forEach(e => {
+      const isUnlocked = unlocked.has(e);
+      const opt = document.createElement('div');
+      opt.className = 'emoji-opt' + (e === selectedEmoji ? ' selected' : '') + (isUnlocked ? '' : ' locked-emoji');
+      opt.textContent = isUnlocked ? e : '🔒';
+      opt.title = isUnlocked ? '' : 'Sube de rango para desbloquearlo';
+      if (isUnlocked) {
+        opt.onclick = () => {
+          selectedEmoji = e;
+          removedPhoto = true; // elegir un emoji reemplaza la foto, si había una
+          emojiPicker.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          renderAvatarPreview();
+        };
+      } else {
+        opt.style.cursor = 'not-allowed';
+        opt.style.opacity = '0.35';
+      }
+      emojiPicker.appendChild(opt);
+    });
+    modal.classList.add('show');
+  }
+
+  document.getElementById('avatarPhotoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const msg = document.getElementById('profileMsg');
+    msg.style.display = 'none';
+    const reader = new FileReader();
+    reader.onload = () => { avatarPhotoPreview.innerHTML = `<img src="${reader.result}" alt="Vista previa">`; };
+    reader.readAsDataURL(file);
+
+    const result = await KodexaAuth.uploadAvatarPhoto(file);
+    if (result.error) {
+      msg.textContent = result.error;
+      msg.style.cssText = 'display:block;font-size:0.8rem;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.8rem;background:rgba(251,113,133,0.1);border:1px solid rgba(251,113,133,0.3);color:#FB7185;';
+      return;
+    }
+    currentAvatarUrl = result.url;
+    removedPhoto = false;
+    renderAvatarPreview();
+    if (window.KodexaNavAuth) window.KodexaNavAuth.refresh();
+    renderAvatarPhoto();
+  });
+
+  document.getElementById('removePhotoBtn').addEventListener('click', async () => {
+    removedPhoto = true;
+    renderAvatarPreview();
+    await KodexaAuth.removeAvatarPhoto();
+    currentAvatarUrl = null;
+    if (window.KodexaNavAuth) window.KodexaNavAuth.refresh();
+    renderAvatarPhoto();
+  });
+
+  document.getElementById('editProfileBtn').addEventListener('click', openModal);
+  document.getElementById('avatarBtn').addEventListener('click', openModal);
+  document.getElementById('cancelProfileBtn').addEventListener('click', () => modal.classList.remove('show'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+  document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const msg = document.getElementById('profileMsg');
+    msg.style.display = 'none';
+
+    // Si el campo de usuario está visible (hay sesión), primero se intenta
+    // actualizar el @usuario en Supabase — si el nombre ya está en uso u
+    // otro error ocurre, se avisa y NO se cierra el modal, para no perder
+    // lo que el usuario escribió.
+    const usernameRow = document.getElementById('usernameRow');
+    if (usernameRow.style.display !== 'none') {
+      const newUsername = document.getElementById('usernameInput').value.trim();
+      if (newUsername) {
+        saveBtn.disabled = true; saveBtn.textContent = 'Guardando…';
+        const result = await KodexaAuth.updateUsername(newUsername);
+        saveBtn.disabled = false; saveBtn.textContent = 'Guardar';
+        if (result.error) {
+          msg.textContent = result.error;
+          msg.style.cssText = 'display:block;font-size:0.8rem;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.8rem;background:rgba(251,113,133,0.1);border:1px solid rgba(251,113,133,0.3);color:#FB7185;';
+          return;
+        }
+      }
+    }
+
+    // Nombre completo (solo si el campo está visible, es decir, con sesión)
+    const fullNameRow = document.getElementById('fullNameRow');
+    if (fullNameRow.style.display !== 'none') {
+      const fullName = document.getElementById('fullNameInput').value.trim();
+      await KodexaAuth.updateFullName(fullName);
+    }
+
+    // Redes sociales (mismo criterio: solo con sesión iniciada)
+    const socialLinksRow = document.getElementById('socialLinksRow');
+    if (socialLinksRow.style.display !== 'none') {
+      await KodexaAuth.updateSocialLinks({
+        github: document.getElementById('githubInput').value,
+        linkedin: document.getElementById('linkedinInput').value,
+        twitter: document.getElementById('twitterInput').value,
+        website: document.getElementById('websiteInput').value,
+        labels: {
+          github: document.getElementById('githubLabelInput').value.trim(),
+          linkedin: document.getElementById('linkedinLabelInput').value.trim(),
+          twitter: document.getElementById('twitterLabelInput').value.trim(),
+          website: document.getElementById('websiteLabelInput').value.trim()
+        }
+      });
+    }
+
+    KodexaState.updateProfile({
+      avatarEmoji: selectedEmoji,
+      name: document.getElementById('nameInput').value.trim(),
+      bio: document.getElementById('bioInput').value.trim()
+    });
+    modal.classList.remove('show');
+    render();
+
+    // Sube los cambios de inmediato (en vez de esperar el ciclo de 15s) y
+    // refresca el widget de la barra de navegación para que el nombre y el
+    // @usuario nuevos se vean al instante, sin recargar la página.
+    if (typeof KodexaSync !== 'undefined') await KodexaSync.pushNow();
+    if (window.KodexaNavAuth) window.KodexaNavAuth.refresh();
+    renderAvatarPhoto();
+  });
+
+  document.getElementById('changePasswordBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('changePasswordBtn');
+    const msg = document.getElementById('passwordMsg');
+    const current = document.getElementById('currentPasswordInput').value;
+    const nueva = document.getElementById('newPasswordInput').value;
+
+    function showPasswordMsg(text, isError) {
+      msg.textContent = text;
+      msg.style.cssText = `display:block;font-size:0.8rem;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.8rem;${
+        isError ? 'background:rgba(251,113,133,0.1);border:1px solid rgba(251,113,133,0.3);color:#FB7185;'
+                : 'background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22C55E;'
+      }`;
+    }
+
+    if (!current || !nueva) { showPasswordMsg('Completa ambos campos.', true); return; }
+
+    btn.disabled = true; btn.textContent = 'Cambiando…';
+    const result = await KodexaAuth.changePassword(current, nueva);
+    btn.disabled = false; btn.textContent = 'Cambiar contraseña';
+
+    if (result.error) { showPasswordMsg(result.error, true); return; }
+    showPasswordMsg('¡Contraseña actualizada!', false);
+    document.getElementById('currentPasswordInput').value = '';
+    document.getElementById('newPasswordInput').value = '';
+  });
+
+  // ─── Recomendación IA (cacheada por día para no llamar a la API en cada visita) ───
+  async function renderAiRecommendation() {
+    const box = document.getElementById('aiRecoBox');
+    const today = new Date().toDateString();
+    const cacheKey = 'kodexaAiRecoCache';
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && cached.date === today) {
+        box.innerHTML = cached.html;
+        return;
+      }
+    } catch {}
+
+    if (typeof KodexaAI === 'undefined') {
+      box.innerHTML = '<div style="color:var(--gray);font-size:0.85rem;">No disponible en este momento.</div>';
+      return;
+    }
+
+    const p = KodexaState.load();
+    const level = KodexaState.getLevel(KodexaState.globalXP(p));
+    const langSummary = typeof lessonModules !== 'undefined' && typeof COURSE_CATALOG !== 'undefined'
+      ? Object.keys(COURSE_CATALOG).filter(k => courseIsAvailable(k)).map(k => {
+          const track = KodexaState.loadTrack('individual', k);
+          const total = lessonModules[k].lessons.length;
+          const done = lessonModules[k].lessons.filter(l => track.completed.includes(l.id)).length;
+          return `${k}: ${done}/${total} lecciones (curso individual)`;
+        }).join(', ')
+      : '';
+    const fsTrack = KodexaState.loadTrack('fullstack', 'fullstack');
+    const summary = `Nivel ${level} (XP global), racha de ${p.streak || 0} días, ${p.hoursStudied.toFixed(1)}h estudiadas.
+Progreso en cursos individuales: ${langSummary}.
+Progreso en la Ruta Full Stack: ${fsTrack.completed.length} lecciones completadas.
+Precisión: ${p.stats.totalAttempts > 0 ? Math.round(((p.stats.totalAttempts - p.stats.totalErrors) / p.stats.totalAttempts) * 100) : 'sin datos'}%.`;
+
+    try {
+      const html = await KodexaAI.recommendTopics(summary);
+      box.innerHTML = html || '<div style="color:var(--gray);font-size:0.85rem;">Sigue practicando para desbloquear tu próxima recomendación.</div>';
+      localStorage.setItem(cacheKey, JSON.stringify({ date: today, html: box.innerHTML }));
+    } catch (e) {
+      console.error('Error generando recomendación IA:', e);
+      box.innerHTML = '<div style="color:var(--gray);font-size:0.85rem;">No se pudo generar una recomendación en este momento.</div>';
+    }
+  }
+
+  async function renderAvatarPhoto() {
+    if (typeof KodexaAuth === 'undefined' || !KodexaAuth.isReady()) return;
+    const user = await KodexaAuth.getCurrentUser();
+    if (!user) return;
+    const profile = await KodexaAuth.getCurrentProfile();
+    if (profile && profile.avatar_url) {
+      document.getElementById('avatarBtn').innerHTML = `<img src="${profile.avatar_url}" alt="Tu foto de perfil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+    if (profile && profile.username) {
+      const shareBtn = document.getElementById('shareProfileBtn');
+      shareBtn.style.display = 'flex';
+      shareBtn.dataset.username = profile.username;
+    }
+  }
+
+  // Reemplaza el catálogo local de respaldo por el real de la base de
+  // datos en cuanto llega, y vuelve a pintar el mini-grid de logros — así,
+  // un logro creado desde el panel de administración también aparece aquí.
+  async function loadAchievementCatalog() {
+    if (typeof kodexaSupabase === 'undefined') return;
+    try {
+      const { data, error } = await kodexaSupabase.from('achievements_catalog').select('id, name, icon, description');
+      if (!error && data && data.length) {
+        achievementCatalog = data.map(a => ({ id: a.id, name: a.name, icon: a.icon, desc: a.description }));
+        render();
+      }
+    } catch (e) { console.warn('Kodexa: no se pudo cargar el catálogo de logros, se usa el respaldo local.', e); }
+  }
+
+  document.getElementById('shareProfileBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('shareProfileBtn');
+    const username = btn.dataset.username;
+    if (!username) return;
+    const link = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}perfil-publico.html?u=${encodeURIComponent(username)}`;
+    const originalText = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(link);
+      btn.textContent = '✓ Enlace copiado';
+    } catch {
+      prompt('Copia el enlace de tu perfil público:', link);
+    }
+    setTimeout(() => { btn.textContent = originalText; }, 2000);
+  });
+
+  // ── Arranque: primero se resuelve de quién es la sesión (o modo invitado),
+  //    y SOLO DESPUÉS se lee KodexaState y se renderiza. Así nunca se
+  //    muestra ni por un instante el progreso de otra cuenta u de invitado. ──
+  (async function init() {
+    if (typeof KodexaSession !== 'undefined') await KodexaSession.bootstrap();
+  // Fase 3 del CMS: espera a que el contenido real (cursos/lecciones) intente
+  // cargarse desde la base de datos antes de leer lessonModules/COURSE_CATALOG —
+  // si la base de datos no responde, KodexaContent deja el respaldo de lessons.js.
+  if (typeof KodexaContent !== 'undefined') await KodexaContent.ready();
+    if (typeof KodexaState !== 'undefined') KodexaState.startSession();
+    render();
+    renderAiRecommendation();
+    renderAvatarPhoto();
+    loadAchievementCatalog();
+  })();
+})();
+</script>
+
+</body>
+</html>
